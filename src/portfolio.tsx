@@ -37,11 +37,11 @@ function App() {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section'))
     const sequences = [
       ['.eyebrow', '.hero h1', '.hero-lede', '.hero-actions', '.hero-location', '.hero-visual', '.scroll-cue'],
-      ['.intro-aside', '.intro-content'],
+      ['.section-kicker', '.intro-content', '.qa-card'],
       ['.section-heading', '.timeline-item'],
       ['.section-heading', '.project-card'],
       ['.section-heading', '.skill-group', '.education-line'],
-      ['.section-kicker', '.contact-section h2', '.contact-phone', '.contact-form'],
+      ['.section-kicker', '.contact-section h2', '.contact-direct', '.contact-form'],
     ]
 
     sections.forEach((section, sectionIndex) => {
@@ -84,7 +84,7 @@ function App() {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     const subject = encodeURIComponent(`Portfolio message from ${formData.get('name')}`)
-    const body = encodeURIComponent(`From: ${formData.get('name')} (${formData.get('email')})\n\n${formData.get('message')}`)
+    const body = encodeURIComponent(`From: ${formData.get('name')} (${formData.get('email')})\nPhone: ${formData.get('phone') || 'Not provided'}\n\n${formData.get('message')}`)
     window.location.href = `mailto:d62077299@gmail.com?subject=${subject}&body=${body}`
   }
 
@@ -132,7 +132,7 @@ function App() {
 
       <section className="skills-section section-pad" id="skills"><div className="wrap"><div className="section-heading"><div><div className="section-kicker"><span>04</span><span className="kicker-line"/> MY TOOLKIT</div><h2>Skills &amp; tools<span className="accent-dot">.</span></h2></div><p>The right mix of testing depth and technical context.</p></div><div className="skill-columns">{skills.map((group, i) => <article className="skill-group" key={group.title}><div className="skill-group-top"><span>0{i + 1}</span><ArrowUpRight size={16}/></div><h3>{group.title}</h3><div className="skill-tags">{group.tags.map(tag => <span key={tag}>{tag}</span>)}</div></article>)}</div><div className="education-line"><div><span className="edu-overline">CURRENTLY LEARNING &amp; GROWING</span><h3>B.Tech, Information Technology</h3><p>Lok Jagruti University <span>·</span> 2023 — 2027 <span>·</span> 7.35 CGPA through 5th semester</p></div><span className="edu-mark">LJU <ArrowUpRight size={14}/></span></div></div></section>
 
-      <section className="contact-section" id="contact"><div className="wrap contact-inner"><div className="section-kicker"><span>05</span><span className="kicker-line"/> BUG, IDEA, OR A REALLY GOOD OPPORTUNITY?</div><h2>Let’s make it<br/><em>work beautifully.</em></h2><a className="contact-phone" href="tel:+919099492577"><Phone size={16}/><span>Prefer a call?</span><strong>+91 90994 92577</strong><ArrowUpRight size={14}/></a><form className="contact-form" onSubmit={handleContactSubmit}><div className="contact-fields"><label>Your name<input name="name" type="text" placeholder="Name" autoComplete="name" required /></label><label>Your email<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required /></label><label className="message-field">Your message<textarea name="message" placeholder="Describe the idea, the bug, or the edge case…" rows={4} required /></label></div><div className="contact-bottom"><button className="button button-light" type="submit">Send a message <ArrowUpRight size={17}/></button><span>SUBMITTING OPENS YOUR EMAIL APP. NO BUG TRACKER REQUIRED.</span></div></form></div><div className="contact-orb orb-one"/><div className="contact-orb orb-two"/></section>
+      <section className="contact-section" id="contact"><div className="wrap contact-inner"><div className="section-kicker"><span>05</span><span className="kicker-line"/> BUG, IDEA, OR A REALLY GOOD OPPORTUNITY?</div><h2>Let’s make it<br/><em>work beautifully.</em></h2><div className="contact-direct"><span className="contact-direct-label">OR REACH ME DIRECTLY</span><a href="mailto:d62077299@gmail.com"><Mail size={17}/><span><small>EMAIL</small><strong>d62077299@gmail.com</strong></span><ArrowUpRight size={15}/></a><a href="tel:+919099492577"><Phone size={17}/><span><small>PHONE</small><strong>+91 90994 92577</strong></span><ArrowUpRight size={15}/></a></div><form className="contact-form" onSubmit={handleContactSubmit}><div className="contact-fields"><label>Your name<input name="name" type="text" placeholder="Name" autoComplete="name" required /></label><label>Your email<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required /></label><label className="phone-field">Your phone (optional)<input name="phone" type="tel" placeholder="+91 98765 43210" autoComplete="tel" /></label><label className="message-field">Your message<textarea name="message" placeholder="Describe the idea, the bug, or the edge case…" rows={4} required /></label></div><div className="contact-bottom"><button className="button button-light" type="submit">Send a message <ArrowUpRight size={17}/></button><span>SUBMITTING OPENS YOUR EMAIL APP. NO BUG TRACKER REQUIRED.</span></div></form></div><div className="contact-orb orb-one"/><div className="contact-orb orb-two"/></section>
     </main>
 
     <footer className="footer"><div className="wrap footer-inner"><a className="brand footer-brand" href="#top"><span className="brand-mark">D<span>.</span></span><span>DHRUV PATEL</span></a><span className="footer-note">MADE WITH CARE IN AHMEDABAD <span>© 2026</span></span><div className="social-links"><a href="mailto:d62077299@gmail.com" aria-label="Email Dhruv"><Mail size={17}/></a><a href="https://www.linkedin.com/in/dhruv-rakeshkumar-patel-8b78992a5/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><ArrowUpRight size={17}/></a><a href="https://github.com/dhrupatel031205" target="_blank" rel="noreferrer" aria-label="GitHub"><Code2 size={17}/></a></div></div></footer>
