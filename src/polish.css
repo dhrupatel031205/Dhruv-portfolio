@@ -37,6 +37,7 @@ body { background: #f5f7f4; color: #1d2925; }
 .text-link { color: #33453a; }
 .hero-location { color: #708077; }
 .hero-location svg,.scroll-cue svg { color: #55974c; }
+.hero>.scroll-cue { left: auto; right: 0; }
 .location-divider { background: #c7d1c9; }
 .hero-visual { width: min(440px,100%); padding: 24px 18px 28px 34px; }
 .photo-frame { height: 490px; border-radius: 18px; background: #e4e8e1; box-shadow: 0 25px 65px #1d31201b; }
@@ -52,6 +53,16 @@ body { background: #f5f7f4; color: #1d2925; }
 .scroll-cue { color: #748078; }
 
 .intro-section { background: #eaf2e9; border-color: #e0e9df; }
+.intro-aside { display: flex; flex-direction: column; align-items: flex-start; }
+.qa-card { width: min(100%,390px); margin-top: auto; padding: 27px; border: 1px solid #d5e2d4; border-radius: 12px; background: #f4f8f1; box-shadow: 0 10px 28px #253d2810; }
+.qa-card-icon { width: 38px; height: 38px; display: grid; place-items: center; margin-bottom: 23px; border-radius: 9px; background: #e1f2d6; color: #4d9049; }
+.qa-card-label { font: 9px var(--mono); letter-spacing: .12em; color: #6d806f; }
+.qa-card h3 { margin: 11px 0 9px; font: 700 23px/1.3 var(--display); letter-spacing: -.045em; color: #26372a; }
+.qa-card h3 em { color: #55974c; font-style: normal; }
+.qa-card p { margin: 0; font-size: 12px; line-height: 1.7; color: #647467; }
+.qa-card-steps { display: grid; gap: 0; margin-top: 20px; border-top: 1px solid #dce7d9; }
+.qa-card-steps span { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #dce7d9; color: #435447; font-size: 11px; }
+.qa-card-steps i { color: #619557; font: 9px var(--mono); font-style: normal; }
 .section-kicker { color: #607166; }
 .section-kicker>span:first-child,.accent-dot { color: #57934d; }
 .kicker-line { background: #b8c9b9; }
@@ -106,6 +117,11 @@ body { background: #f5f7f4; color: #1d2925; }
 .contact-section .kicker-line { background: #58715b; }
 .contact-section h2 { color: #f6f8f3; font-size: clamp(48px,6vw,76px); letter-spacing: -.07em; }
 .contact-section h2 em { color: #b5e586; }
+.contact-phone { display: inline-flex; align-items: center; gap: 10px; margin: -12px 0 24px; color: #c4d4c5; font-size: 12px; transition: color .2s; }
+.contact-phone svg { color: #b5e586; }
+.contact-phone span { color: #a6b9a8; }
+.contact-phone strong { color: #f0f5ed; font-weight: 600; }
+.contact-phone:hover,.contact-phone:hover strong { color: #d5f1b5; }
 .contact-form { max-width: 790px; }
 .contact-fields { gap: 18px 20px; }
 .contact-fields label { color: #c3d3c4; }
@@ -167,6 +183,15 @@ html[data-theme="dark"] .hero-location svg,html[data-theme="dark"] .scroll-cue s
 html[data-theme="dark"] .location-divider { background: #47564a; }
 html[data-theme="dark"] .visual-index { color: #a0aca0; }
 html[data-theme="dark"] .intro-section { background: #1a251d; border-color: #28372b; }
+html[data-theme="dark"] .qa-card { background: #202b23; border-color: #354438; box-shadow: 0 10px 28px #00000015; }
+html[data-theme="dark"] .qa-card-icon { background: #304633; color: #b1df87; }
+html[data-theme="dark"] .qa-card-label { color: #9caf9c; }
+html[data-theme="dark"] .qa-card h3 { color: #edf2eb; }
+html[data-theme="dark"] .qa-card h3 em { color: #a9dc7d; }
+html[data-theme="dark"] .qa-card p { color: #b2c0b3; }
+html[data-theme="dark"] .qa-card-steps,html[data-theme="dark"] .qa-card-steps span { border-color: #39483b; }
+html[data-theme="dark"] .qa-card-steps span { color: #c4d0c4; }
+html[data-theme="dark"] .qa-card-steps i { color: #a9dc7d; }
 html[data-theme="dark"] .stat-row { border-color: #354437; }
 html[data-theme="dark"] .stat-row strong { color: #f0f4ed; }
 html[data-theme="dark"] .stat-row strong span { color: #a9dc7d; }
@@ -233,6 +258,7 @@ html[data-theme="dark"] .social-links a:hover { color: #c5ed9d; }
   .hero h1 { font-size: clamp(50px,12vw,68px); }
   .hero-lede { font-size: 14px; }
   .hero-location { color: #718077; }
+  .hero>.scroll-cue { left: 0; right: auto; }
   .intro-section { padding: 74px 0; }
   .section-pad { padding-top: 74px; padding-bottom: 74px; }
   .project-grid { grid-template-columns: 1fr; gap: 12px; }

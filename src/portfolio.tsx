@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Check, Code2, Mail, MapPin, Menu, Moon, Radar, Sun, X } from 'lucide-react'
+import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Check, Code2, Mail, MapPin, Menu, Moon, Phone, Radar, Sun, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 
 const skills = [
@@ -37,11 +37,11 @@ function App() {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section'))
     const sequences = [
       ['.eyebrow', '.hero h1', '.hero-lede', '.hero-actions', '.hero-location', '.hero-visual', '.scroll-cue'],
-      ['.section-kicker', '.intro-content'],
+      ['.intro-aside', '.intro-content'],
       ['.section-heading', '.timeline-item'],
       ['.section-heading', '.project-card'],
       ['.section-heading', '.skill-group', '.education-line'],
-      ['.section-kicker', '.contact-section h2', '.contact-form'],
+      ['.section-kicker', '.contact-section h2', '.contact-phone', '.contact-form'],
     ]
 
     sections.forEach((section, sectionIndex) => {
@@ -120,7 +120,7 @@ function App() {
       </section>
 
       <section className="intro-section" id="about"><div className="wrap intro-grid">
-        <div className="section-kicker"><span>01</span><span className="kicker-line"/> A LITTLE ABOUT ME</div>
+        <div className="intro-aside"><div className="section-kicker"><span>01</span><span className="kicker-line"/> A LITTLE ABOUT ME</div><div className="qa-card"><div className="qa-card-icon"><Check size={18}/></div><span className="qa-card-label">MY QA DEFAULT</span><h3>Assume nothing.<br/><em>Verify everything.</em></h3><p>Good tests make edge cases visible before users find them.</p><div className="qa-card-steps"><span><i>01</i> Ask better questions</span><span><i>02</i> Follow the evidence</span><span><i>03</i> Verify the fix</span></div></div></div>
         <div className="intro-content"><h2>I help software earn<br/>its <em>green checkmark.</em></h2><div className="intro-lower"><p>I test MERN-stack web applications across the full QA cycle: turn requirements into useful test cases, validate fixes, and help teams ship with confidence. Including the flows that work beautifully until a real person touches them.</p><p>My full-stack foundation helps me ask better questions, work clearly with developers, and trace defects to their root cause. Bugs are much less mysterious when everyone speaks the same stack.</p></div><div className="stat-row"><div><strong>1<span>+</span></strong><small>YEAR IN QUALITY ASSURANCE</small></div><div><strong>03</strong><small>TEAMS &amp; ROLES</small></div><div><strong>06<span>+</span></strong><small>TESTING DISCIPLINES</small></div></div></div>
       </div></section>
 
@@ -132,7 +132,7 @@ function App() {
 
       <section className="skills-section section-pad" id="skills"><div className="wrap"><div className="section-heading"><div><div className="section-kicker"><span>04</span><span className="kicker-line"/> MY TOOLKIT</div><h2>Skills &amp; tools<span className="accent-dot">.</span></h2></div><p>The right mix of testing depth and technical context.</p></div><div className="skill-columns">{skills.map((group, i) => <article className="skill-group" key={group.title}><div className="skill-group-top"><span>0{i + 1}</span><ArrowUpRight size={16}/></div><h3>{group.title}</h3><div className="skill-tags">{group.tags.map(tag => <span key={tag}>{tag}</span>)}</div></article>)}</div><div className="education-line"><div><span className="edu-overline">CURRENTLY LEARNING &amp; GROWING</span><h3>B.Tech, Information Technology</h3><p>Lok Jagruti University <span>·</span> 2023 — 2027 <span>·</span> 7.35 CGPA through 5th semester</p></div><span className="edu-mark">LJU <ArrowUpRight size={14}/></span></div></div></section>
 
-      <section className="contact-section" id="contact"><div className="wrap contact-inner"><div className="section-kicker"><span>05</span><span className="kicker-line"/> BUG, IDEA, OR A REALLY GOOD OPPORTUNITY?</div><h2>Let’s make it<br/><em>work beautifully.</em></h2><form className="contact-form" onSubmit={handleContactSubmit}><div className="contact-fields"><label>Your name<input name="name" type="text" placeholder="Name" autoComplete="name" required /></label><label>Your email<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required /></label><label className="message-field">Your message<textarea name="message" placeholder="Describe the idea, the bug, or the edge case…" rows={4} required /></label></div><div className="contact-bottom"><button className="button button-light" type="submit">Send a message <ArrowUpRight size={17}/></button><span>SUBMITTING OPENS YOUR EMAIL APP. NO BUG TRACKER REQUIRED.</span></div></form></div><div className="contact-orb orb-one"/><div className="contact-orb orb-two"/></section>
+      <section className="contact-section" id="contact"><div className="wrap contact-inner"><div className="section-kicker"><span>05</span><span className="kicker-line"/> BUG, IDEA, OR A REALLY GOOD OPPORTUNITY?</div><h2>Let’s make it<br/><em>work beautifully.</em></h2><a className="contact-phone" href="tel:+919099492577"><Phone size={16}/><span>Prefer a call?</span><strong>+91 90994 92577</strong><ArrowUpRight size={14}/></a><form className="contact-form" onSubmit={handleContactSubmit}><div className="contact-fields"><label>Your name<input name="name" type="text" placeholder="Name" autoComplete="name" required /></label><label>Your email<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required /></label><label className="message-field">Your message<textarea name="message" placeholder="Describe the idea, the bug, or the edge case…" rows={4} required /></label></div><div className="contact-bottom"><button className="button button-light" type="submit">Send a message <ArrowUpRight size={17}/></button><span>SUBMITTING OPENS YOUR EMAIL APP. NO BUG TRACKER REQUIRED.</span></div></form></div><div className="contact-orb orb-one"/><div className="contact-orb orb-two"/></section>
     </main>
 
     <footer className="footer"><div className="wrap footer-inner"><a className="brand footer-brand" href="#top"><span className="brand-mark">D<span>.</span></span><span>DHRUV PATEL</span></a><span className="footer-note">MADE WITH CARE IN AHMEDABAD <span>© 2026</span></span><div className="social-links"><a href="mailto:d62077299@gmail.com" aria-label="Email Dhruv"><Mail size={17}/></a><a href="https://www.linkedin.com/in/dhruv-rakeshkumar-patel-8b78992a5/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><ArrowUpRight size={17}/></a><a href="https://github.com/dhrupatel031205" target="_blank" rel="noreferrer" aria-label="GitHub"><Code2 size={17}/></a></div></div></footer>
