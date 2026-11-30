@@ -95,7 +95,7 @@ function App() {
           <div className="eyebrow"><span className="status-dot" /> QUALITY ASSURANCE ENGINEER <span className="eyebrow-line" /></div>
           <h1>Good software<br />doesn’t happen<br /><span>by accident.</span></h1>
           <p className="hero-lede">I’m Dhruv — a QA engineer who finds the details that make digital products feel dependable.</p>
-          <div className="hero-actions"><a className="button button-primary" href="#experience">Explore my work <ArrowDownRight size={17} /></a><a className="text-link" href="/resume.pdf" target="_blank" rel="noreferrer">View résumé <ArrowUpRight size={15} /></a></div>
+          <div className="hero-actions"><a className="button button-primary" href="#experience">Explore my work <ArrowDownRight size={17} /></a><a className="text-link" href="/resume.pdf" download="Dhruv_Patel_QA_Resume.pdf">Download résumé <ArrowDown size={15} /></a></div>
           <div className="hero-location"><MapPin size={14} /> AHMEDABAD, INDIA <span className="location-divider" /> OPEN TO GREAT WORK</div>
         </div>
         <div className="hero-visual">
