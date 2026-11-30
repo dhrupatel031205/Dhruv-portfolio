@@ -22,6 +22,7 @@ body { background: #f5f7f4; color: #1d2925; }
 .nav-contact { border-color: #d8e0d9; border-radius: 7px; color: #27342c; }
 .nav-contact:hover { background: #dff5bf; border-color: #dff5bf; color: #243c29; }
 .menu-toggle { color: #26332d; }
+.nav-area { display: flex; align-items: center; gap: 20px; }
 
 .hero { width: min(1160px, calc(100% - 80px)); min-height: 700px; height: min(760px, calc(100vh - 72px)); grid-template-columns: 1.08fr .92fr; }
 .eyebrow,.section-kicker { color: #5d7064; }
@@ -225,6 +226,7 @@ html[data-theme="dark"] .social-links a:hover { color: #c5ed9d; }
   .wrap,.hero { width: calc(100% - 40px); }
   .topbar { padding: 0 20px; }
   .nav-links { background: #f8faf7; }
+  .nav-area { position: absolute; right: 60px; }
   .hero { min-height: 0; height: auto; padding: 30px 0 74px; }
   .hero-visual { width: min(320px,88%); padding: 25px 10px 30px 18px; }
   .photo-frame { height: 340px; border-radius: 15px; }
