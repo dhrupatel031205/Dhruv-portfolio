@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Check, Code2, Mail, MapPin, Menu, Radar, X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Check, Code2, Mail, MapPin, Menu, Moon, Radar, Sun, X } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
 
 const skills = [
   { title: 'QA & testing', tags: ['Manual testing', 'Functional', 'Regression', 'Smoke & sanity', 'UI testing', 'Cross-browser', 'Responsive', 'API testing', 'Test case design', 'Bug reporting', 'SDLC / STLC', 'Test automation'] },
@@ -27,7 +27,49 @@ const projects = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light')
   const closeMenu = () => setMenuOpen(false)
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('portfolio-theme', theme)
+  }, [theme])
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section'))
+    sections.forEach(section => section.classList.add('reveal-section'))
+    sections.forEach(section => {
+      const items = section.querySelectorAll<HTMLElement>([
+        '.section-kicker', '.eyebrow', 'h1', 'h2', 'h3', 'p', '.hero-visual', '.hero-actions',
+        '.hero-location', '.scroll-cue', '.intro-content', '.stat-row > div', '.timeline-item',
+        '.timeline-main li', '.project-card', '.skill-group', '.skill-tags span', '.education-line',
+        '.contact-form', '.contact-fields label', '.visual-note',
+      ].join(','))
+      items.forEach((item, index) => {
+        item.classList.add('reveal-item')
+        item.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 70}ms`)
+      })
+    })
+    document.querySelectorAll<HTMLElement>('header .brand, header .nav-links > a, header .menu-toggle, footer .brand, footer .footer-note, footer .social-links a').forEach((item, index) => {
+      item.classList.add('reveal-item')
+      item.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 60}ms`)
+    })
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      document.querySelectorAll('.reveal-section, .reveal-item').forEach(item => item.classList.add('is-visible'))
+      return
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' })
+
+    document.querySelectorAll('.reveal-section, .reveal-item').forEach(item => observer.observe(item))
+    return () => observer.disconnect()
+  }, [])
   const handleContactSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
@@ -39,6 +81,7 @@ function App() {
   return <>
     <header className="topbar">
       <a className="brand" href="#top" onClick={closeMenu}><span className="brand-mark">D<span>.</span></span><span>DHRUV PATEL</span></a>
+      <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? <Moon size={18}/> : <Sun size={18}/>}</button>
       <button className="menu-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
         <a href="#about" onClick={closeMenu}>About</a><a href="#experience" onClick={closeMenu}>Experience</a><a href="#projects" onClick={closeMenu}>Projects</a><a href="#skills" onClick={closeMenu}>Skills</a>
