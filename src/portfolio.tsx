@@ -14,15 +14,15 @@ const experience = [
 ]
 
 const projects = [
-  { number: '01', name: 'Gurve', url: 'https://gurve.co.in' },
-  { number: '02', name: 'Apple Food', url: 'https://applefood.in' },
-  { number: '03', name: 'Lumiqs', url: 'https://lumiqs.in' },
-  { number: '04', name: 'Trust Graph AI', url: 'https://trust-graph-ai-topaz.vercel.app/' },
-  { number: '05', name: 'Pliora', url: 'https://pliora.in' },
-  { number: '06', name: 'Job Hunting', url: 'https://job-hunting-1707.vercel.app/' },
-  { number: '07', name: 'Krishi Drishti AI', url: 'https://krishidrishtiai.vercel.app/' },
-  { number: '08', name: 'VRC', url: 'https://vrc-nine.vercel.app/' },
-  { number: '09', name: 'KMP String Matching', url: 'https://kmp-string-matching.vercel.app/' },
+  { number: '01', name: 'Gurve', description: 'Career guidance and mentorship for law students and young professionals.', url: 'https://gurve.co.in' },
+  { number: '02', name: 'Apple Food', description: 'Product website for dehydrated onion, garlic, spices, and other food products.', url: 'https://applefood.in' },
+  { number: '03', name: 'Lumiqs', description: 'AI business consultant that helps founders assess decisions and turn recommendations into actionable plans.', url: 'https://lumiqs.in' },
+  { number: '04', name: 'Trust Graph AI', description: 'Job scam detection platform for checking suspicious listings, verifying recruiters, and reporting fraud.', url: 'https://trust-graph-ai-topaz.vercel.app/' },
+  { number: '05', name: 'Pliora', description: 'External attack surface management and threat defense for identifying and managing security exposure.', url: 'https://pliora.in' },
+  { number: '06', name: 'Job Hunting', description: 'Job search application to help people explore opportunities and organize their job hunt.', url: 'https://job-hunting-1707.vercel.app/' },
+  { number: '07', name: 'Krishi Drishti AI', description: 'AI-powered agriculture platform for crop health, disease detection, soil insights, and smart irrigation.', url: 'https://krishidrishtiai.vercel.app/' },
+  { number: '08', name: 'VRC', description: 'Interactive learning tool that demonstrates Vertical Redundancy Check parity and simulates transmission errors.', url: 'https://vrc-nine.vercel.app/' },
+  { number: '09', name: 'KMP String Matching', description: 'Step-by-step visualizer for the Knuth–Morris–Pratt pattern-matching algorithm and its LPS table.', url: 'https://kmp-string-matching.vercel.app/' },
 ]
 
 function App() {
@@ -66,7 +66,7 @@ function App() {
         <div className="timeline">{experience.map((job, i) => <article className="timeline-item" key={job.role}><div className="timeline-marker"><span>{String(i + 1).padStart(2, '0')}</span><i className={job.current ? 'marker-dot current' : 'marker-dot'} /></div><div className="timeline-main"><div className="job-heading"><div><h3>{job.role}</h3><p>{job.company}{job.current && <span className="now-badge"><span className="status-dot"/> CURRENT</span>}</p></div><span className="date-label">{job.dates}</span></div><ul>{job.points.map(point => <li key={point}><Check size={14}/>{point}</li>)}</ul></div></article>)}</div>
       </div></section>
 
-      <section className="projects-section section-pad" id="projects"><div className="wrap"><div className="section-heading"><div><div className="section-kicker"><span>03</span><span className="kicker-line"/> SELECTED WORK</div><h2>Apps<span className="accent-dot">.</span></h2></div><p>Explore my apps and projects.</p></div><div className="project-grid">{projects.map(project => <a className="project-card" href={project.url} key={project.name} target="_blank" rel="noreferrer"><div className="project-card-top"><span>{project.number} / APP</span><ArrowUpRight size={20}/></div><div className="project-card-body"><h3>{project.name}<ArrowUpRight size={19}/></h3></div><div className="project-card-bottom"><span>{project.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><ArrowRight size={15}/></div></a>)}</div></div></section>
+      <section className="projects-section section-pad" id="projects"><div className="wrap"><div className="section-heading"><div><div className="section-kicker"><span>03</span><span className="kicker-line"/> SELECTED WORK</div><h2>Apps<span className="accent-dot">.</span></h2></div><p>Explore my apps and projects.</p></div><div className="project-grid">{projects.map(project => <a className="project-card" href={project.url} key={project.name} target="_blank" rel="noreferrer"><div className="project-card-top"><span>{project.number} / APP</span><ArrowUpRight size={20}/></div><div className="project-card-body"><h3>{project.name}<ArrowUpRight size={19}/></h3><p>{project.description}</p></div><div className="project-card-bottom"><span>{project.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><ArrowRight size={15}/></div></a>)}</div></div></section>
 
       <section className="skills-section section-pad" id="skills"><div className="wrap"><div className="section-heading"><div><div className="section-kicker"><span>04</span><span className="kicker-line"/> MY TOOLKIT</div><h2>Skills &amp; tools<span className="accent-dot">.</span></h2></div><p>The right mix of testing depth and technical context.</p></div><div className="skill-columns">{skills.map((group, i) => <article className="skill-group" key={group.title}><div className="skill-group-top"><span>0{i + 1}</span><ArrowUpRight size={16}/></div><h3>{group.title}</h3><div className="skill-tags">{group.tags.map(tag => <span key={tag}>{tag}</span>)}</div></article>)}</div><div className="education-line"><div><span className="edu-overline">CURRENTLY LEARNING &amp; GROWING</span><h3>B.Tech, Information Technology</h3><p>Lok Jagruti University <span>·</span> 2023 — 2027 <span>·</span> 7.35 CGPA through 5th semester</p></div><span className="edu-mark">LJU <ArrowUpRight size={14}/></span></div></div></section>
 
