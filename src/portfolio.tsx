@@ -35,26 +35,36 @@ function App() {
   }, [theme])
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section'))
-    sections.forEach(section => section.classList.add('reveal-section'))
-    sections.forEach(section => {
-      const items = section.querySelectorAll<HTMLElement>([
-        '.section-kicker', '.eyebrow', 'h1', 'h2', 'h3', 'p', '.hero-visual', '.hero-actions',
-        '.hero-location', '.scroll-cue', '.intro-content', '.stat-row > div', '.timeline-item',
-        '.timeline-main li', '.project-card', '.skill-group', '.skill-tags span', '.education-line',
-        '.contact-form', '.contact-fields label', '.visual-note',
-      ].join(','))
+    const sequences = [
+      ['.eyebrow', '.hero h1', '.hero-lede', '.hero-actions', '.hero-location', '.hero-visual', '.scroll-cue'],
+      ['.section-kicker', '.intro-content'],
+      ['.section-heading', '.timeline-item'],
+      ['.section-heading', '.project-card'],
+      ['.section-heading', '.skill-group', '.education-line'],
+      ['.section-kicker', '.contact-section h2', '.contact-form'],
+    ]
+
+    sections.forEach((section, sectionIndex) => {
+      section.classList.add('section-reveal')
+      const sequence = sequences[sectionIndex] ?? ['.section-kicker']
+      const items = section.querySelectorAll<HTMLElement>(sequence.join(','))
       items.forEach((item, index) => {
         item.classList.add('reveal-item')
-        item.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 70}ms`)
+        item.style.setProperty('--reveal-delay', `${index * 95}ms`)
       })
     })
-    document.querySelectorAll<HTMLElement>('header .brand, header .nav-links > a, header .menu-toggle, footer .brand, footer .footer-note, footer .social-links a').forEach((item, index) => {
-      item.classList.add('reveal-item')
-      item.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 60}ms`)
-    })
+
+    const footer = document.querySelector<HTMLElement>('.footer-inner')
+    if (footer) {
+      footer.classList.add('section-reveal')
+      footer.querySelectorAll<HTMLElement>('.brand,.footer-note,.social-links').forEach((item, index) => {
+        item.classList.add('reveal-item')
+        item.style.setProperty('--reveal-delay', `${index * 100}ms`)
+      })
+    }
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      document.querySelectorAll('.reveal-section, .reveal-item').forEach(item => item.classList.add('is-visible'))
+      document.querySelectorAll('.section-reveal').forEach(item => item.classList.add('is-visible'))
       return
     }
 
@@ -65,9 +75,9 @@ function App() {
           observer.unobserve(entry.target)
         }
       })
-    }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' })
+    }, { threshold: 0.08, rootMargin: '0px 0px -12% 0px' })
 
-    document.querySelectorAll('.reveal-section, .reveal-item').forEach(item => observer.observe(item))
+    document.querySelectorAll('.section-reveal').forEach(item => observer.observe(item))
     return () => observer.disconnect()
   }, [])
   const handleContactSubmit = (event: FormEvent<HTMLFormElement>) => {
