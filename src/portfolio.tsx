@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Check, Code2, Mail, MapPin, Menu, Moon, Phone, Radar, Sun, X } from 'lucide-react'
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, Code2, Mail, MapPin, Menu, Moon, Phone, Radar, Sun, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 
 const skills = [
@@ -75,7 +75,7 @@ function App() {
           observer.unobserve(entry.target)
         }
       })
-    }, { threshold: 0.08, rootMargin: '0px 0px -12% 0px' })
+    }, { threshold: 0.01, rootMargin: '0px' })
 
     document.querySelectorAll('.section-reveal').forEach(item => observer.observe(item))
     return () => observer.disconnect()
@@ -128,7 +128,7 @@ function App() {
         <div className="timeline">{experience.map((job, i) => <article className="timeline-item" key={job.role}><div className="timeline-marker"><span>{String(i + 1).padStart(2, '0')}</span><i className={job.current ? 'marker-dot current' : 'marker-dot'} /></div><div className="timeline-main"><div className="job-heading"><div><h3>{job.role}</h3><p>{job.company}{job.current && <span className="now-badge"><span className="status-dot"/> CURRENT</span>}</p></div><span className="date-label">{job.dates}</span></div><ul>{job.points.map(point => <li key={point}><Check size={14}/>{point}</li>)}</ul></div></article>)}</div>
       </div></section>
 
-      <section className="projects-section section-pad" id="projects"><div className="wrap"><div className="section-heading"><div><div className="section-kicker"><span>03</span><span className="kicker-line"/> SELECTED WORK</div><h2>Apps<span className="accent-dot">.</span></h2></div><p>A few useful things from the internet. Some even behave as expected.</p></div><div className="project-grid">{projects.map(project => <a className="project-card" href={project.url} key={project.name} target="_blank" rel="noreferrer"><div className="project-card-top"><span>{project.number} / APP</span><ArrowUpRight size={20}/></div><div className="project-card-body"><h3>{project.name}<ArrowUpRight size={19}/></h3><p>{project.description}</p></div><div className="project-card-bottom"><span>{project.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span><ArrowRight size={15}/></div></a>)}</div></div></section>
+      <section className="projects-section section-pad" id="projects"><div className="wrap"><div className="section-heading"><div><div className="section-kicker"><span>03</span><span className="kicker-line"/> SELECTED WORK</div><h2>Apps<span className="accent-dot">.</span></h2></div><p>A few useful things from the internet. Some even behave as expected.</p></div><div className="project-grid">{projects.map(project => <a className="project-card" href={project.url} key={project.name} target="_blank" rel="noreferrer"><div className="project-card-top"><span>{project.number} / APP</span><ArrowUpRight size={20}/></div><div className="project-card-body"><h3>{project.name}</h3><p>{project.description}</p></div><div className="project-card-bottom"><span>{project.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span></div></a>)}</div></div></section>
 
       <section className="skills-section section-pad" id="skills"><div className="wrap"><div className="section-heading"><div><div className="section-kicker"><span>04</span><span className="kicker-line"/> MY TOOLKIT</div><h2>Skills &amp; tools<span className="accent-dot">.</span></h2></div><p>The right mix of testing depth and technical context.</p></div><div className="skill-columns">{skills.map((group, i) => <article className="skill-group" key={group.title}><div className="skill-group-top"><span>0{i + 1}</span><ArrowUpRight size={16}/></div><h3>{group.title}</h3><div className="skill-tags">{group.tags.map(tag => <span key={tag}>{tag}</span>)}</div></article>)}</div><div className="education-line"><div><span className="edu-overline">CURRENTLY LEARNING &amp; GROWING</span><h3>B.Tech, Information Technology</h3><p>Lok Jagruti University <span>·</span> 2023 — 2027 <span>·</span> 7.35 CGPA through 5th semester</p></div><span className="edu-mark">LJU <ArrowUpRight size={14}/></span></div></div></section>
 
