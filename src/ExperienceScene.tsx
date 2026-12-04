@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera, Sparkles } from '@react-three/drei'
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useEffect } from 'react'
 import * as THREE from 'three'
 
 /* ─────────────────────────────────────────────
@@ -240,32 +240,150 @@ function PitBuilding() {
 }
 
 /* ─────────────────────────────────────────────
-   LAMP POSTS
+   LAMP POSTS  — proper motorsport circuit lights
+
+   Structure per light:
+     • Tapered main pole  (cylinder, 8-sided)
+     • Base collar        (short wide cylinder)
+     • Curved arm         (TubeGeometry along a
+       QuadraticBezierCurve3 so it arcs inward
+       over the track)
+     • Arm-to-housing bracket (thin cylinder)
+     • LED housing shell  (CylinderGeometry,
+       flat-top, angled downward)
+     • Diffuser lens      (slightly larger disc
+       on the underside, emissive warm-white)
+     • SpotLight aimed straight down from the
+       lamp head — creates a visible pool on
+       the asphalt
 ───────────────────────────────────────────── */
-const LAMP_POS: [number,number][] = [
-  [-10,-5],[-5,-7],[0,-7.8],[5,-7],[10,-5],
-  [10, 5],[5, 7],[0, 7.8],[-5, 7],[-10, 5],
+
+// Shared geometries — built once, reused for every post
+const _poleGeo    = new THREE.CylinderGeometry(0.04, 0.09, 3.6, 8)
+const _collarGeo  = new THREE.CylinderGeometry(0.13, 0.15, 0.18, 8)
+const _bracketGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.28, 6)
+const _housingGeo = new THREE.CylinderGeometry(0.22, 0.18, 0.14, 12, 1, false)
+const _diffuserGeo= new THREE.CylinderGeometry(0.20, 0.20, 0.025, 12)
+
+// Shared materials
+const _metalMat = new THREE.MeshStandardMaterial({
+  color: '#1e2830', roughness: 0.55, metalness: 0.75,
+})
+const _housingMat = new THREE.MeshStandardMaterial({
+  color: '#2a3840', roughness: 0.4, metalness: 0.8,
+})
+const _diffuserMat = new THREE.MeshStandardMaterial({
+  color: '#fff8e8',
+  emissive: '#ffe8a0',
+  emissiveIntensity: 1.4,
+  roughness: 0.15,
+  metalness: 0.0,
+})
+
+// Build the curved arm TubeGeometry for a given inward direction
+function makeArmGeo(inwardDir: THREE.Vector3): THREE.TubeGeometry {
+  // Bezier: starts at pole top, curves inward and slightly down
+  const start  = new THREE.Vector3(0, 0, 0)
+  const ctrl   = new THREE.Vector3(
+    inwardDir.x * 0.55, 0.18, inwardDir.z * 0.55
+  )
+  const end    = new THREE.Vector3(
+    inwardDir.x * 0.95, -0.22, inwardDir.z * 0.95
+  )
+  const curve  = new THREE.QuadraticBezierCurve3(start, ctrl, end)
+  return new THREE.TubeGeometry(curve, 10, 0.028, 6, false)
+}
+
+// Lamp positions: [x, z, inwardAngle]
+// inwardAngle = direction the arm points (toward track centre)
+const LAMP_DEFS: [number, number, number][] = [
+  [-10.5, -5.2,  0.55],  // left-front
+  [ -5.5, -7.8,  0.85],  // front-left
+  [  0,   -8.8,  Math.PI/2],  // front-centre
+  [  5.5, -7.8,  Math.PI - 0.85],  // front-right
+  [ 10.5, -5.2,  Math.PI - 0.55],  // right-front
+  [ 10.5,  5.2,  Math.PI + 0.55],  // right-back
+  [  5.5,  7.8,  Math.PI + 0.85],  // back-right
+  [  0,    8.8, -Math.PI/2],  // back-centre
+  [ -5.5,  7.8, -0.85],  // back-left
+  [-10.5,  5.2, -0.55],  // left-back
 ]
+
+function StreetLight({ x, z, angle }: { x: number; z: number; angle: number }) {
+  const spotRef    = useRef<THREE.SpotLight>(null)
+  const targetRef  = useRef<THREE.Object3D>(null)
+
+  const inward = useMemo(() => new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)), [angle])
+  const armGeo = useMemo(() => makeArmGeo(inward), [inward])
+
+  // lamp head sits at pole-top + arm-end offset
+  const lx = inward.x * 0.95
+  const ly = 3.6 - 0.22          // pole half-height (1.8) + half-height (1.8) - arm droop
+  const lz = inward.z * 0.95
+
+  // wire spot to its target once mounted
+  useEffect(() => {
+    if (spotRef.current && targetRef.current) {
+      spotRef.current.target = targetRef.current
+    }
+  }, [])
+
+  return (
+    <group position={[x, 0, z]}>
+      {/* base collar */}
+      <mesh geometry={_collarGeo} material={_metalMat} position={[0, 0.09, 0]} castShadow />
+
+      {/* main pole */}
+      <mesh geometry={_poleGeo} material={_metalMat} position={[0, 1.8, 0]} castShadow />
+
+      {/* curved arm at pole top */}
+      <mesh geometry={armGeo} material={_metalMat} position={[0, 3.6, 0]} castShadow />
+
+      {/* bracket: arm-tip to housing */}
+      <mesh geometry={_bracketGeo} material={_metalMat}
+        position={[lx, ly + 0.14, lz]} castShadow />
+
+      {/* LED housing shell */}
+      <mesh geometry={_housingGeo} material={_housingMat}
+        position={[lx, ly, lz]} rotation={[0.14, 0, 0]} castShadow />
+
+      {/* emissive diffuser disc — underside */}
+      <mesh geometry={_diffuserGeo} material={_diffuserMat}
+        position={[lx, ly - 0.075, lz]} />
+
+      {/* SpotLight target — sits on the ground directly below the lamp */}
+      <object3D ref={targetRef} position={[lx, -ly, lz]} />
+
+      {/* SpotLight — downward cone, warm white, pools on asphalt */}
+      <spotLight
+        ref={spotRef}
+        position={[lx, ly - 0.05, lz]}
+        color="#fff4d6"
+        intensity={32}
+        distance={12}
+        angle={0.40}
+        penumbra={0.6}
+        decay={2}
+        castShadow={false}
+      />
+
+      {/* soft fill — ambient spill around fixture */}
+      <pointLight
+        position={[lx, ly - 0.1, lz]}
+        color="#ffe8b0"
+        intensity={1.2}
+        distance={6}
+        decay={2}
+      />
+    </group>
+  )
+}
 
 function LampPosts() {
   return (
     <group>
-      {LAMP_POS.map(([x,z],i) => (
-        <group key={i} position={[x,0,z]}>
-          <mesh position={[0,1.2,0]} castShadow>
-            <cylinderGeometry args={[0.045,0.075,2.4,6]} />
-            <meshStandardMaterial color="#243040" roughness={0.8} metalness={0.5} />
-          </mesh>
-          <mesh position={[0.3,2.5,0]}>
-            <boxGeometry args={[0.55,0.045,0.045]} />
-            <meshStandardMaterial color="#243040" roughness={0.8} />
-          </mesh>
-          <mesh position={[0.58,2.48,0]}>
-            <boxGeometry args={[0.2,0.09,0.13]} />
-            <meshStandardMaterial color="#c8b060" roughness={0.35} emissive="#ffd870" emissiveIntensity={1.1} />
-          </mesh>
-          <pointLight position={[0.58,2.3,0]} color="#ffe090" intensity={1.8} distance={9} decay={2} />
-        </group>
+      {LAMP_DEFS.map(([x, z, angle], i) => (
+        <StreetLight key={i} x={x} z={z} angle={angle} />
       ))}
     </group>
   )
