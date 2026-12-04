@@ -24,149 +24,12 @@
   scroll-behavior: smooth;
 }
 * { box-sizing: border-box }
-body { margin: 0; min-width: 320px; background: var(--bg) }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; min-width: 320px; background: var(--bg) }
 a { color: inherit; text-decoration: none }
 button { font: inherit; cursor: pointer }
+#root { width: 100%; height: 100% }
 
-/* ── layout ── */
-.wrap { width: min(1140px, calc(100% - 72px)); margin: 0 auto }
 
-/* ── topbar ── */
-.topbar {
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 max(36px, calc((100vw - 1140px) / 2));
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 50;
-  background: rgba(6, 12, 18, .92);
-  backdrop-filter: blur(24px);
-  border-bottom: 1px solid var(--line);
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  font: 500 11px var(--mono);
-  letter-spacing: .1em;
-  color: var(--text);
-}
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 32px; height: 32px;
-  background: var(--accent);
-  color: #060c12;
-  font: 800 18px var(--display);
-  letter-spacing: -.1em;
-  border-radius: 6px;
-}
-.brand-mark span { color: #060c12 }
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.nav-dest {
-  padding: 7px 13px;
-  border: 0;
-  background: none;
-  color: var(--text2);
-  font: 500 11px var(--mono);
-  letter-spacing: .08em;
-  border-radius: 5px;
-  transition: background .18s, color .18s;
-}
-.nav-dest:hover { background: var(--surface2); color: var(--text) }
-.nav-contact {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border: 1px solid var(--line2);
-  border-radius: 5px;
-  color: var(--text2);
-  font: 500 11px var(--mono);
-  letter-spacing: .06em;
-  transition: border-color .18s, color .18s, background .18s;
-}
-.nav-contact:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,200,.06) }
-.nav-right { display: flex; align-items: center; gap: 16px }
-.nav-social { display: flex; align-items: center; gap: 14px }
-.nav-social a { color: var(--muted); transition: color .18s }
-.nav-social a:hover { color: var(--accent) }
-.mobile-menu-btn {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 38px; height: 38px;
-  border: 1px solid var(--line2);
-  border-radius: 6px;
-  background: var(--surface2);
-  color: var(--text2);
-  transition: border-color .18s, color .18s;
-}
-.mobile-menu-btn:hover { border-color: var(--accent); color: var(--accent) }
-
-/* ── mobile menu ── */
-.mobile-menu {
-  position: fixed;
-  top: 68px; left: 0; right: 0;
-  z-index: 49;
-  background: rgba(6, 12, 18, .97);
-  backdrop-filter: blur(24px);
-  border-bottom: 1px solid var(--line2);
-  padding: 16px 24px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.mobile-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--text);
-  font: 500 14px var(--display);
-  letter-spacing: -.01em;
-  text-align: left;
-  transition: background .18s;
-}
-.mobile-menu-item:hover { background: var(--surface2) }
-.mobile-menu-num { font: 9px var(--mono); color: var(--accent); letter-spacing: .1em; min-width: 22px }
-.mobile-menu-email {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  margin-top: 8px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font: 11px var(--mono);
-  letter-spacing: .06em;
-}
-
-/* ── footer ── */
-.footer { background: #040810; border-top: 1px solid var(--line) }
-.footer-inner {
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.footer-brand .brand-mark { background: var(--surface2); color: var(--accent) }
-.footer-brand .brand-mark span { color: var(--accent) }
-.footer-note { font: 8px var(--mono); letter-spacing: .08em; color: var(--dim) }
-.footer-note span { margin-left: 12px; color: var(--muted) }
-.social-links { display: flex; align-items: center; gap: 18px }
-.social-links a { color: var(--muted); transition: color .18s }
-.social-links a:hover { color: var(--accent) }
 
 /* ── loading screen ── */
 .loading-screen {
@@ -526,13 +389,8 @@ button { font: inherit; cursor: pointer }
 .contact-honeypot { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0 }
 
 /* ── responsive ── */
-@media (max-width: 960px) {
-  .nav-links { display: none }
-  .mobile-menu-btn { display: flex }
-}
 @media (max-width: 860px) {
-  .nav-social { gap: 12px }
-  .panel-scroll { padding: 72px 32px 48px }
+  .panel-scroll { padding: 64px 28px 48px }
   .projects-panel-grid { grid-template-columns: 1fr }
   .skills-panel-grid { grid-template-columns: 1fr }
   .spg-group { border-right: 0; border-bottom: 1px solid var(--line2) }
@@ -543,13 +401,10 @@ button { font: inherit; cursor: pointer }
   .cpf-full { grid-column: auto }
 }
 @media (max-width: 600px) {
-  .topbar { padding: 0 20px; height: 60px }
-  .panel-scroll { padding: 64px 22px 40px }
+  .panel-scroll { padding: 56px 18px 36px }
   .panel-photo-row { grid-template-columns: 1fr }
   .panel-photo-wrap { max-width: 160px }
   .panel-stats { gap: 20px }
-  .footer-inner { height: auto; min-height: 80px; flex-wrap: wrap; gap: 12px; padding: 18px 0 }
-  .footer-note { order: 3; width: 100%; font-size: 7px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important }
@@ -566,9 +421,8 @@ button { font: inherit; cursor: pointer }
 .panel-btn:disabled { opacity: .6; cursor: wait; transform: none !important }
 
 /* focus */
-.checkpoint:focus-visible,
-.world-actions button:focus-visible,
-.world-actions a:focus-visible,
-.world-shortcuts button:focus-visible,
 .skip-intro:focus-visible,
-.mobile-drive button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+.cp-hud-btn:focus-visible,
+.corner-btn:focus-visible,
+.pause-nav-item:focus-visible,
+.mobile-drive button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }

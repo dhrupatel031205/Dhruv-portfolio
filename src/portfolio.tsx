@@ -1,4 +1,4 @@
-import { ArrowUpRight, Code2, Mail, Volume2, VolumeX, Menu, X as XIcon, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, Code2, Mail, Volume2, VolumeX, X as XIcon, ChevronRight, Pause, RotateCcw } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react'
 import { destinations } from './data'
@@ -49,6 +49,84 @@ function LoadingScreen({ onDone }: { onDone: () => void }) {
   )
 }
 
+/* ─── Pause / Navigation Menu ─── */
+function PauseMenu({ onClose, onOpen }: { onClose: () => void; onOpen: (id: string) => void }) {
+  return (
+    <motion.div
+      className="pause-overlay"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      <motion.div
+        className="pause-panel"
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96, y: 8 }}
+        transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+      >
+        {/* identity */}
+        <div className="pause-identity">
+          <span className="pause-mark">DP</span>
+          <div>
+            <div className="pause-name">DHRUV PATEL</div>
+            <div className="pause-role">Full-Stack Developer · QA Automation Engineer</div>
+          </div>
+        </div>
+
+        {/* destinations */}
+        <nav className="pause-nav">
+          {destinations.map((d, i) => (
+            <motion.button
+              key={d.id}
+              className="pause-nav-item"
+              onClick={() => { onOpen(d.id); onClose() }}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.05 }}
+              style={{ '--cp-color': d.color } as never}
+            >
+              <span className="pause-nav-num">{d.number}</span>
+              <span className="pause-nav-label">{d.label}</span>
+              <ChevronRight size={13} className="pause-nav-arrow" />
+            </motion.button>
+          ))}
+        </nav>
+
+        {/* quick links */}
+        <div className="pause-links">
+          <a href="/resume.pdf" download className="pause-link">
+            Resume <ArrowUpRight size={12} />
+          </a>
+          <a href="https://github.com/dhrupatel031205" target="_blank" rel="noreferrer" className="pause-link">
+            GitHub <ArrowUpRight size={12} />
+          </a>
+          <a href="https://www.linkedin.com/in/dhruv-rakeshkumar-patel-8b78992a5/" target="_blank" rel="noreferrer" className="pause-link">
+            LinkedIn <ArrowUpRight size={12} />
+          </a>
+          <a href="mailto:d62077299@gmail.com" className="pause-link">
+            Email <ArrowUpRight size={12} />
+          </a>
+        </div>
+
+        {/* controls reference */}
+        <div className="pause-controls">
+          <span className="pause-ctrl-row"><kbd>W A S D</kbd><span>drive</span></span>
+          <span className="pause-ctrl-row"><kbd>SPACE</kbd><span>brake</span></span>
+          <span className="pause-ctrl-row"><kbd>ENTER</kbd><span>open checkpoint</span></span>
+          <span className="pause-ctrl-row"><kbd>R</kbd><span>reset position</span></span>
+          <span className="pause-ctrl-row"><kbd>ESC</kbd><span>this menu</span></span>
+        </div>
+
+        <button className="pause-close" onClick={onClose} aria-label="Resume">
+          <XIcon size={16} /> RESUME
+        </button>
+      </motion.div>
+    </motion.div>
+  )
+}
+
 /* ─── Checkpoint HUD ─── */
 function CheckpointHUD({ nearestCp, onOpen }: { nearestCp: number; onOpen: (id: string) => void }) {
   if (nearestCp === -1) return null
@@ -58,10 +136,10 @@ function CheckpointHUD({ nearestCp, onOpen }: { nearestCp: number; onOpen: (id: 
       <motion.div
         key={nearestCp}
         className="cp-hud"
-        initial={{ opacity: 0, y: 12, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 8, scale: 0.97 }}
-        transition={{ duration: 0.25 }}
+        initial={{ opacity: 0, x: 16 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: 12 }}
+        transition={{ duration: 0.22 }}
         style={{ '--cp-color': d.color } as never}
       >
         <span className="cp-hud-num">{d.number}</span>
@@ -70,44 +148,78 @@ function CheckpointHUD({ nearestCp, onOpen }: { nearestCp: number; onOpen: (id: 
           <small>{d.desc}</small>
         </div>
         <button className="cp-hud-btn" onClick={() => onOpen(d.id)}>
-          ENTER <ChevronRight size={13} />
+          ENTER <ChevronRight size={12} />
         </button>
       </motion.div>
     </AnimatePresence>
   )
 }
 
-/* ─── Controls overlay ─── */
+/* ─── Controls hint — auto-hides after first drive ─── */
 function ControlsHint({ visible }: { visible: boolean }) {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.div className="controls-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <span className="ch-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <small>drive</small></span>
+        <motion.div
+          className="controls-hint"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 4 }}
+          transition={{ duration: 0.3 }}
+        >
+          <span className="ch-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><small>drive</small></span>
           <span className="ch-div" />
-          <span className="ch-group"><kbd>SPACE</kbd> <small>brake</small></span>
+          <span className="ch-group"><kbd>SPACE</kbd><small>brake</small></span>
           <span className="ch-div" />
-          <span className="ch-group"><kbd>ENTER</kbd> <small>open</small></span>
-          <span className="ch-div" />
-          <span className="ch-group"><kbd>R</kbd> <small>reset</small></span>
+          <span className="ch-group"><kbd>ESC</kbd><small>menu</small></span>
         </motion.div>
       )}
     </AnimatePresence>
   )
 }
 
-/* ─── Racing World ─── */
-function RacingWorld({ onOpen }: { onOpen: (id: string) => void }) {
+/* ─── Corner HUD — identity + sound + pause ─── */
+function CornerHUD({ sound, onToggleSound, onPause }: {
+  sound: boolean
+  onToggleSound: () => void
+  onPause: () => void
+}) {
+  return (
+    <div className="corner-hud">
+      <div className="corner-identity">
+        <span className="corner-mark">DP</span>
+        <span className="corner-name">DHRUV PATEL</span>
+      </div>
+      <div className="corner-actions">
+        <button className="corner-btn" onClick={onToggleSound} aria-label="Toggle sound">
+          {sound ? <Volume2 size={14} /> : <VolumeX size={14} />}
+        </button>
+        <button className="corner-btn" onClick={onPause} aria-label="Menu">
+          <Pause size={14} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/* ─── Main Experience ─── */
+export default function App() {
+  const [loaded, setLoaded] = useState(false)
+  const [activePanel, setActivePanel] = useState<string | null>(null)
+  const [pauseOpen, setPauseOpen] = useState(false)
   const [nearestCp, setNearestCp] = useState(-1)
   const [sound, setSound] = useState(false)
   const [showControls, setShowControls] = useState(true)
   const [heroVisible, setHeroVisible] = useState(true)
 
-  // Shared mutable refs — no re-renders on every frame
   const carStateRef = useRef({ t: 0, speed: 0, steer: 0 })
   const brakingRef = useRef(false)
   const keysRef = useRef<Set<string>>(new Set())
   const audio = useRef<{ context: AudioContext; gain: GainNode } | null>(null)
+  const controlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const openPanel = useCallback((id: string) => { setActivePanel(id); setPauseOpen(false) }, [])
+  const closePanel = useCallback(() => setActivePanel(null), [])
 
   const handleNearCp = useCallback((cp: number) => setNearestCp(cp), [])
 
@@ -132,32 +244,61 @@ function RacingWorld({ onOpen }: { onOpen: (id: string) => void }) {
 
   useEffect(() => () => { if (audio.current) void audio.current.context.close() }, [])
 
+  // Lock body scroll always — full-screen experience
+  useEffect(() => {
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [])
+
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
       if (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return
       const k = e.key.toLowerCase()
+
+      if (k === 'escape') {
+        if (activePanel) { closePanel(); return }
+        setPauseOpen(v => !v)
+        return
+      }
+
+      // Don't pass keys to driving when a panel/menu is open
+      if (activePanel || pauseOpen) return
+
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault()
       keysRef.current.add(k)
+
       if (k === 'r') { carStateRef.current = { t: 0, speed: 0, steer: 0 } }
-      if (k === 'enter' && nearestCp !== -1) onOpen(destinations[nearestCp].id)
+      if (k === 'enter' && nearestCp !== -1) openPanel(destinations[nearestCp].id)
       if (k === 'm') toggleSound()
-      // hide hero on first drive
+
       if (['w', 's', 'a', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
         setHeroVisible(false)
-        setTimeout(() => setShowControls(false), 4000)
+        if (controlsTimer.current) clearTimeout(controlsTimer.current)
+        controlsTimer.current = setTimeout(() => setShowControls(false), 4000)
       }
     }
-    const up = (e: KeyboardEvent) => keysRef.current.delete(e.key.toLowerCase())
+    const up = (e: KeyboardEvent) => {
+      if (!activePanel && !pauseOpen) keysRef.current.delete(e.key.toLowerCase())
+    }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up) }
-  }, [nearestCp, onOpen, toggleSound])
+  }, [nearestCp, activePanel, pauseOpen, openPanel, closePanel, toggleSound])
+
+  // Clear keys when panel/menu opens so car doesn't keep moving
+  useEffect(() => {
+    if (activePanel || pauseOpen) keysRef.current.clear()
+  }, [activePanel, pauseOpen])
 
   return (
-    <section className="world-hero" id="top">
-      {/* 3D canvas */}
-      <div className="circuit-stage" aria-label="Interactive racing circuit">
+    <>
+      <AnimatePresence>
+        {!loaded && <LoadingScreen onDone={() => setLoaded(true)} />}
+      </AnimatePresence>
+
+      {/* Full-screen 3D world */}
+      <div className="fs-world">
         <Suspense fallback={null}>
           <ExperienceScene
             carStateRef={carStateRef}
@@ -167,198 +308,83 @@ function RacingWorld({ onOpen }: { onOpen: (id: string) => void }) {
             onNearCp={handleNearCp}
           />
         </Suspense>
-      </div>
 
-      {/* Hero copy — fades out when driving starts */}
-      <AnimatePresence>
-        {heroVisible && (
-          <motion.div
-            className="world-copy"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ delay: 0.4, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-          >
-            <span className="world-eyebrow">
-              FULL-STACK DEVELOPER <i /> QA AUTOMATION ENGINEER
-            </span>
-            <h1>Navigate my<br /><em>world of work.</em></h1>
-            <p>Drive the circuit to explore my portfolio, or jump straight to any section.</p>
-            <div className="hero-actions">
-              <motion.button
-                className="hero-drive-btn"
-                onClick={() => { setHeroVisible(false); setShowControls(true) }}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-              >
-                START DRIVING
-              </motion.button>
-              <motion.button
-                className="skip-intro"
-                onClick={() => onOpen('about')}
-                whileHover={{ x: 4 }}
-              >
-                SKIP EXPERIENCE <ArrowUpRight size={13} />
-              </motion.button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Checkpoint proximity HUD */}
-      <div className="cp-hud-wrap">
-        <CheckpointHUD nearestCp={nearestCp} onOpen={onOpen} />
-      </div>
-
-      {/* Controls hint */}
-      <div className="controls-hint-wrap">
-        <ControlsHint visible={showControls && !heroVisible} />
-      </div>
-
-      {/* Bottom bar */}
-      <div className="world-footer">
-        <div className="world-dest-pills">
-          {destinations.map((d, i) => (
-            <button
-              key={d.id}
-              className="dest-pill"
-              onClick={() => onOpen(d.id)}
-              style={{ '--cp-color': d.color } as never}
+        {/* Hero intro — fades on first drive */}
+        <AnimatePresence>
+          {heroVisible && (
+            <motion.div
+              className="world-copy"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ delay: 0.5, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
             >
-              <span className="dest-pill-num">{d.number}</span>
-              {d.label}
-            </button>
-          ))}
+              <span className="world-eyebrow">
+                FULL-STACK DEVELOPER <i /> QA AUTOMATION ENGINEER
+              </span>
+              <h1>Navigate my<br /><em>world of work.</em></h1>
+              <p>Drive the circuit to explore, or press ESC for quick navigation.</p>
+              <div className="hero-actions">
+                <motion.button
+                  className="hero-drive-btn"
+                  onClick={() => { setHeroVisible(false); setShowControls(true) }}
+                  whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                >
+                  START DRIVING
+                </motion.button>
+                <motion.button
+                  className="skip-intro"
+                  onClick={() => setPauseOpen(true)}
+                  whileHover={{ x: 3 }}
+                >
+                  QUICK NAVIGATION <ChevronRight size={12} />
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Checkpoint proximity HUD — top-right */}
+        <div className="cp-hud-wrap">
+          <CheckpointHUD nearestCp={nearestCp} onOpen={openPanel} />
         </div>
-        <div className="world-actions">
-          <a className="resume-link" href="/resume.pdf" download>
-            RESUME <ArrowUpRight size={12} />
-          </a>
-          <button className="sound-toggle" onClick={toggleSound} aria-label="Toggle sound">
-            {sound ? <Volume2 size={15} /> : <VolumeX size={15} />}
+
+        {/* Controls hint — bottom-centre, auto-hides */}
+        <div className="controls-hint-wrap">
+          <ControlsHint visible={showControls && !heroVisible} />
+        </div>
+
+        {/* Corner HUD — top-left identity + sound + pause */}
+        <CornerHUD sound={sound} onToggleSound={toggleSound} onPause={() => setPauseOpen(true)} />
+
+        {/* Mobile touch controls */}
+        <div className="mobile-drive">
+          <button onPointerDown={() => keysRef.current.add('a')} onPointerUp={() => keysRef.current.delete('a')} onPointerLeave={() => keysRef.current.delete('a')} aria-label="Left">←</button>
+          <button onPointerDown={() => keysRef.current.add('w')} onPointerUp={() => keysRef.current.delete('w')} onPointerLeave={() => keysRef.current.delete('w')} aria-label="Forward">▲</button>
+          <button onPointerDown={() => keysRef.current.add('s')} onPointerUp={() => keysRef.current.delete('s')} onPointerLeave={() => keysRef.current.delete('s')} aria-label="Back">▼</button>
+          <button onPointerDown={() => keysRef.current.add('d')} onPointerUp={() => keysRef.current.delete('d')} onPointerLeave={() => keysRef.current.delete('d')} aria-label="Right">→</button>
+          {nearestCp !== -1 && (
+            <button className="mobile-enter" onClick={() => openPanel(destinations[nearestCp].id)}>ENTER</button>
+          )}
+          <button className="mobile-menu-fab" onClick={() => setPauseOpen(true)} aria-label="Menu">
+            <Pause size={14} />
           </button>
         </div>
       </div>
 
-      {/* Mobile touch controls */}
-      <div className="mobile-drive">
-        <button
-          onPointerDown={() => keysRef.current.add('a')}
-          onPointerUp={() => keysRef.current.delete('a')}
-          onPointerLeave={() => keysRef.current.delete('a')}
-          aria-label="Left"
-        >←</button>
-        <button
-          onPointerDown={() => keysRef.current.add('w')}
-          onPointerUp={() => keysRef.current.delete('w')}
-          onPointerLeave={() => keysRef.current.delete('w')}
-          aria-label="Forward"
-        >▲</button>
-        <button
-          onPointerDown={() => keysRef.current.add('s')}
-          onPointerUp={() => keysRef.current.delete('s')}
-          onPointerLeave={() => keysRef.current.delete('s')}
-          aria-label="Back"
-        >▼</button>
-        <button
-          onPointerDown={() => keysRef.current.add('d')}
-          onPointerUp={() => keysRef.current.delete('d')}
-          onPointerLeave={() => keysRef.current.delete('d')}
-          aria-label="Right"
-        >→</button>
-        {nearestCp !== -1 && (
-          <button className="mobile-enter" onClick={() => onOpen(destinations[nearestCp].id)}>
-            ENTER
-          </button>
-        )}
-      </div>
-    </section>
-  )
-}
-
-/* ─── App ─── */
-export default function App() {
-  const [loaded, setLoaded] = useState(false)
-  const [activePanel, setActivePanel] = useState<string | null>(null)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  const openPanel = (id: string) => { setActivePanel(id); setMobileMenuOpen(false) }
-  const closePanel = () => setActivePanel(null)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { closePanel(); setMobileMenuOpen(false) } }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  useEffect(() => {
-    document.body.style.overflow = (activePanel || mobileMenuOpen) ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [activePanel, mobileMenuOpen])
-
-  return (
-    <>
+      {/* Pause / navigation menu */}
       <AnimatePresence>
-        {!loaded && <LoadingScreen onDone={() => setLoaded(true)} />}
-      </AnimatePresence>
-
-      <header className="topbar">
-        <a className="brand" href="#top">
-          <span className="brand-mark">D<span>.</span></span>
-          <span>DHRUV PATEL</span>
-        </a>
-        <nav className="nav-links">
-          {destinations.map(d => (
-            <button key={d.id} className="nav-dest" onClick={() => openPanel(d.id)}>{d.label}</button>
-          ))}
-          <a className="nav-resume" href="/resume.pdf" download>Resume <ArrowUpRight size={12} /></a>
-        </nav>
-        <div className="nav-right">
-          <div className="nav-social">
-            <a href="https://github.com/dhrupatel031205" target="_blank" rel="noreferrer" aria-label="GitHub"><Code2 size={17} /></a>
-            <a href="https://www.linkedin.com/in/dhruv-rakeshkumar-patel-8b78992a5/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><ArrowUpRight size={17} /></a>
-          </div>
-          <button className="mobile-menu-btn" onClick={() => setMobileMenuOpen(v => !v)} aria-label="Menu">
-            {mobileMenuOpen ? <XIcon size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </header>
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div className="mobile-menu" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.22 }}>
-            {destinations.map((d, i) => (
-              <motion.button key={d.id} className="mobile-menu-item" onClick={() => openPanel(d.id)} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
-                <span className="mobile-menu-num">{d.number}</span>{d.label}
-              </motion.button>
-            ))}
-            <a className="mobile-menu-email" href="mailto:d62077299@gmail.com"><Mail size={13} /> d62077299@gmail.com</a>
-          </motion.div>
+        {pauseOpen && (
+          <PauseMenu key="pause" onClose={() => setPauseOpen(false)} onOpen={openPanel} />
         )}
       </AnimatePresence>
 
-      <main><RacingWorld onOpen={openPanel} /></main>
-
-      <footer className="footer">
-        <div className="wrap footer-inner">
-          <a className="brand footer-brand" href="#top">
-            <span className="brand-mark">D<span>.</span></span>
-            <span>DHRUV PATEL</span>
-          </a>
-          <span className="footer-note">MADE WITH CARE IN AHMEDABAD <span>© 2026</span></span>
-          <div className="social-links">
-            <a href="mailto:d62077299@gmail.com" aria-label="Email"><Mail size={17} /></a>
-            <a href="https://www.linkedin.com/in/dhruv-rakeshkumar-patel-8b78992a5/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><ArrowUpRight size={17} /></a>
-            <a href="https://github.com/dhrupatel031205" target="_blank" rel="noreferrer" aria-label="GitHub"><Code2 size={17} /></a>
-          </div>
-        </div>
-      </footer>
-
+      {/* Portfolio panels */}
       <AnimatePresence>
-        {activePanel === 'about' && <AboutPanel key="about" onClose={closePanel} />}
+        {activePanel === 'about'    && <AboutPanel    key="about"    onClose={closePanel} />}
         {activePanel === 'projects' && <ProjectsPanel key="projects" onClose={closePanel} />}
-        {activePanel === 'skills' && <SkillsPanel key="skills" onClose={closePanel} />}
-        {activePanel === 'contact' && <ContactPanel key="contact" onClose={closePanel} />}
+        {activePanel === 'skills'   && <SkillsPanel   key="skills"   onClose={closePanel} />}
+        {activePanel === 'contact'  && <ContactPanel  key="contact"  onClose={closePanel} />}
       </AnimatePresence>
     </>
   )

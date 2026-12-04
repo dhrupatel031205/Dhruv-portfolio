@@ -3,134 +3,128 @@ import { PerspectiveCamera, Sparkles } from '@react-three/drei'
 import { useRef, useMemo } from 'react'
 import * as THREE from 'three'
 
-/* ── Track path: figure-8 inspired oval with varied curves ── */
+/* ─────────────────────────────────────────────
+   TRACK CURVE  — wider oval, gentler corners
+───────────────────────────────────────────── */
 function buildTrackCurve() {
   const pts = [
-    new THREE.Vector3(-9, 0, 0),
-    new THREE.Vector3(-8, 0, -3.5),
-    new THREE.Vector3(-5, 0, -5.5),
-    new THREE.Vector3(0, 0, -6),
-    new THREE.Vector3(5, 0, -5.5),
-    new THREE.Vector3(8, 0, -3.5),
-    new THREE.Vector3(9, 0, 0),
-    new THREE.Vector3(8, 0, 3.5),
-    new THREE.Vector3(5, 0, 5.5),
-    new THREE.Vector3(0, 0, 6),
-    new THREE.Vector3(-5, 0, 5.5),
-    new THREE.Vector3(-8, 0, 3.5),
+    new THREE.Vector3(-10, 0,  0),
+    new THREE.Vector3(-9,  0, -4),
+    new THREE.Vector3(-6,  0, -6.5),
+    new THREE.Vector3(-2,  0, -7.5),
+    new THREE.Vector3( 2,  0, -7.5),
+    new THREE.Vector3( 6,  0, -6.5),
+    new THREE.Vector3( 9,  0, -4),
+    new THREE.Vector3(10,  0,  0),
+    new THREE.Vector3( 9,  0,  4),
+    new THREE.Vector3( 6,  0,  6.5),
+    new THREE.Vector3( 2,  0,  7.5),
+    new THREE.Vector3(-2,  0,  7.5),
+    new THREE.Vector3(-6,  0,  6.5),
+    new THREE.Vector3(-9,  0,  4),
   ]
-  return new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5)
+  return new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.4)
 }
 
 export const TRACK_CURVE = buildTrackCurve()
 export const CP_T = [0.0, 0.25, 0.5, 0.75]
 
-/* ── Road strip geometry builder ── */
-function makeRoadStrip(curve: THREE.CatmullRomCurve3, halfW: number, yOff: number, segments = 300) {
-  const pts = curve.getPoints(segments)
-  const verts: number[] = []
-  const indices: number[] = []
-  const uvs: number[] = []
-  let totalLen = 0
-  const lens: number[] = [0]
-  for (let i = 1; i < pts.length; i++) {
-    totalLen += pts[i].distanceTo(pts[i - 1])
-    lens.push(totalLen)
-  }
+/* ─────────────────────────────────────────────
+   ROAD STRIP GEOMETRY
+───────────────────────────────────────────── */
+function makeStrip(curve: THREE.CatmullRomCurve3, halfW: number, y: number, segs = 320) {
+  const pts = curve.getPoints(segs)
+  const pos: number[] = [], idx: number[] = [], uv: number[] = []
+  let len = 0
+  const lens = [0]
+  for (let i = 1; i < pts.length; i++) { len += pts[i].distanceTo(pts[i-1]); lens.push(len) }
   for (let i = 0; i <= pts.length; i++) {
-    const cur = pts[i % pts.length]
-    const next = pts[(i + 1) % pts.length]
-    const tan = new THREE.Vector3().subVectors(next, cur).normalize()
-    const right = new THREE.Vector3(-tan.z, 0, tan.x)
-    const l = new THREE.Vector3().copy(cur).addScaledVector(right, -halfW)
-    const r = new THREE.Vector3().copy(cur).addScaledVector(right, halfW)
-    const u = lens[i % pts.length] / totalLen
-    verts.push(l.x, yOff, l.z, r.x, yOff, r.z)
-    uvs.push(0, u, 1, u)
-    if (i < pts.length) {
-      const b = i * 2
-      indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2)
-    }
+    const c = pts[i % pts.length]
+    const n = pts[(i+1) % pts.length]
+    const t = new THREE.Vector3().subVectors(n, c).normalize()
+    const r = new THREE.Vector3(-t.z, 0, t.x)
+    const u = lens[i % pts.length] / len
+    pos.push(c.x - r.x*halfW, y, c.z - r.z*halfW, c.x + r.x*halfW, y, c.z + r.z*halfW)
+    uv.push(0, u*12, 1, u*12)
+    if (i < pts.length) { const b=i*2; idx.push(b,b+1,b+2,b+1,b+3,b+2) }
   }
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3))
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
-  geo.setIndex(indices)
-  geo.computeVertexNormals()
-  return geo
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setIndex(idx); g.computeVertexNormals()
+  return g
 }
 
-/* ── Track ── */
+/* ─────────────────────────────────────────────
+   TRACK
+───────────────────────────────────────────── */
 function Track() {
-  const geos = useMemo(() => ({
-    outer: makeRoadStrip(TRACK_CURVE, 3.2, 0.00),
-    kerb: makeRoadStrip(TRACK_CURVE, 2.8, 0.01),
-    road: makeRoadStrip(TRACK_CURVE, 2.2, 0.02),
-    dash: makeRoadStrip(TRACK_CURVE, 0.05, 0.04),
+  const g = useMemo(() => ({
+    run:   makeStrip(TRACK_CURVE, 2.0, 0.02),   // asphalt
+    kerb:  makeStrip(TRACK_CURVE, 2.35, 0.01),  // thin kerb
+    base:  makeStrip(TRACK_CURVE, 2.6,  0.00),  // gravel trap
+    dash:  makeStrip(TRACK_CURVE, 0.04, 0.035), // centre line
+    left:  makeStrip(TRACK_CURVE, 1.7,  0.03),  // left lane mark
+    right: makeStrip(TRACK_CURVE, 1.7,  0.03),  // right lane mark (same geo, offset via material)
   }), [])
 
   return (
     <group>
-      <mesh geometry={geos.outer} receiveShadow>
-        <meshStandardMaterial color="#6b5c3e" roughness={1} />
+      <mesh geometry={g.base} receiveShadow>
+        <meshStandardMaterial color="#5a4e38" roughness={1} />
       </mesh>
-      <mesh geometry={geos.kerb} receiveShadow>
-        <meshStandardMaterial color="#cc2211" roughness={0.85} />
+      <mesh geometry={g.kerb} receiveShadow>
+        <meshStandardMaterial color="#c01808" roughness={0.9} />
       </mesh>
-      <mesh geometry={geos.road} receiveShadow>
-        <meshStandardMaterial color="#1a2028" roughness={0.88} metalness={0.12} />
+      <mesh geometry={g.run} receiveShadow>
+        <meshStandardMaterial color="#1c2230" roughness={0.85} metalness={0.08} />
       </mesh>
-      <mesh geometry={geos.dash}>
-        <meshStandardMaterial color="#d0c890" roughness={0.9} />
+      <mesh geometry={g.dash}>
+        <meshStandardMaterial color="#c8c090" roughness={0.9} />
       </mesh>
     </group>
   )
 }
 
-/* ── Ground ── */
+/* ─────────────────────────────────────────────
+   GROUND + INFIELD
+───────────────────────────────────────────── */
 function Ground() {
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-      <planeGeometry args={[120, 80]} />
-      <meshStandardMaterial color="#0d1a10" roughness={1} />
-    </mesh>
-  )
-}
-
-/* ── Infield grass ── */
-function Infield() {
-  const shape = useMemo(() => {
+  const infieldShape = useMemo(() => {
     const s = new THREE.Shape()
-    const pts = TRACK_CURVE.getPoints(80).map(p => new THREE.Vector2(p.x, p.z))
+    const pts = TRACK_CURVE.getPoints(100).map(p => new THREE.Vector2(p.x * 0.82, p.z * 0.82))
     s.setFromPoints(pts)
     return s
   }, [])
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]} receiveShadow>
-      <shapeGeometry args={[shape]} />
-      <meshStandardMaterial color="#142018" roughness={1} />
-    </mesh>
+    <>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.02,0]} receiveShadow>
+        <planeGeometry args={[140,100]} />
+        <meshStandardMaterial color="#0c1810" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.003,0]} receiveShadow>
+        <shapeGeometry args={[infieldShape]} />
+        <meshStandardMaterial color="#111e14" roughness={1} />
+      </mesh>
+    </>
   )
 }
 
-/* ── Barriers ── */
+/* ─────────────────────────────────────────────
+   BARRIERS  — thin tyre-wall style
+───────────────────────────────────────────── */
 function Barriers() {
-  const outerPts = useMemo(() => {
-    const scale = 1.38
-    return TRACK_CURVE.getPoints(120).map(p =>
-      new THREE.Vector3(p.x * scale, 0, p.z * scale)
-    )
-  }, [])
-
+  const pts = useMemo(() => TRACK_CURVE.getPoints(160).map(p =>
+    new THREE.Vector3(p.x * 1.32, 0, p.z * 1.32)
+  ), [])
   return (
     <group>
-      {outerPts.map((p, i) => {
-        if (i % 2 !== 0) return null
-        const isRed = Math.floor(i / 2) % 2 === 0
+      {pts.map((p, i) => {
+        if (i % 3 !== 0) return null
         return (
-          <mesh key={i} position={[p.x, 0.2, p.z]} castShadow>
-            <boxGeometry args={[0.28, 0.4, 0.28]} />
-            <meshStandardMaterial color={isRed ? '#bb1a0a' : '#ddd5c5'} roughness={0.85} />
+          <mesh key={i} position={[p.x, 0.15, p.z]} castShadow>
+            <boxGeometry args={[0.22, 0.3, 0.22]} />
+            <meshStandardMaterial color={Math.floor(i/3)%2===0 ? '#b01808' : '#d8d0c0'} roughness={0.88} />
           </mesh>
         )
       })}
@@ -138,409 +132,488 @@ function Barriers() {
   )
 }
 
-/* ── Stylized tree ── */
-function Tree({ x, z, scale = 1 }: { x: number; z: number; scale?: number }) {
+/* ─────────────────────────────────────────────
+   TREES  — varied, smaller, not obstructing
+───────────────────────────────────────────── */
+const TREE_SEED = [
+  {x:-14,z:-2,s:0.55},{x:-13,z:-5,s:0.7},{x:-11,z:-8,s:0.5},
+  {x:-7, z:-10,s:0.65},{x:-3,z:-11,s:0.6},{x:1,z:-11,s:0.72},
+  {x:5,  z:-10,s:0.58},{x:9, z:-8, s:0.68},{x:12,z:-5,s:0.55},
+  {x:13, z:-2, s:0.62},{x:14,z:2,  s:0.6}, {x:13,z:5, s:0.7},
+  {x:11, z:8,  s:0.55},{x:7, z:10, s:0.65},{x:3, z:11,s:0.6},
+  {x:-1, z:11, s:0.72},{x:-5,z:10, s:0.58},{x:-9,z:8, s:0.68},
+  {x:-12,z:5,  s:0.55},{x:-13,z:2, s:0.62},
+  // second ring, sparser
+  {x:-17,z:0,  s:0.45},{x:-15,z:-9,s:0.5},{x:-8,z:-13,s:0.48},
+  {x:0,  z:-14,s:0.52},{x:8,  z:-13,s:0.46},{x:15,z:-9,s:0.5},
+  {x:17, z:0,  s:0.45},{x:15, z:9, s:0.5},{x:8, z:13, s:0.48},
+  {x:0,  z:14, s:0.52},{x:-8, z:13,s:0.46},{x:-15,z:9,s:0.5},
+]
+
+function Tree({ x, z, s }: { x:number; z:number; s:number }) {
+  const h = s * 1.2
+  const cr = s * 0.55
   return (
-    <group position={[x, 0, z]} scale={scale}>
-      <mesh position={[0, 0.5, 0]} castShadow>
-        <cylinderGeometry args={[0.1, 0.18, 1.0, 6]} />
-        <meshStandardMaterial color="#3a2010" roughness={0.95} />
+    <group position={[x, 0, z]}>
+      <mesh position={[0, h*0.4, 0]} castShadow>
+        <cylinderGeometry args={[0.07*s, 0.13*s, h*0.8, 5]} />
+        <meshStandardMaterial color="#2e1a0a" roughness={0.95} />
       </mesh>
-      <mesh position={[0, 1.9, 0]} castShadow>
-        <sphereGeometry args={[0.7, 7, 5]} />
-        <meshStandardMaterial color="#1a4020" roughness={1} flatShading />
+      <mesh position={[0, h*0.9, 0]} castShadow>
+        <sphereGeometry args={[cr, 6, 5]} />
+        <meshStandardMaterial color="#1a3e1e" roughness={1} flatShading />
       </mesh>
-      <mesh position={[0, 2.5, 0]} castShadow>
-        <sphereGeometry args={[0.45, 6, 4]} />
-        <meshStandardMaterial color="#224828" roughness={1} flatShading />
+      <mesh position={[0, h*1.25, 0]} castShadow>
+        <sphereGeometry args={[cr*0.65, 5, 4]} />
+        <meshStandardMaterial color="#204826" roughness={1} flatShading />
       </mesh>
     </group>
   )
 }
 
-/* ── Trees ring ── */
 function Trees() {
-  const trees = useMemo(() => {
-    const result = []
-    for (let i = 0; i < 48; i++) {
-      const a = (i / 48) * Math.PI * 2
-      const rx = 13.5 + (i % 4) * 0.9
-      const rz = 9.5 + (i % 3) * 0.7
-      result.push({ x: Math.cos(a) * rx, z: Math.sin(a) * rz, s: 0.7 + (i % 5) * 0.12 })
-    }
-    return result
-  }, [])
   return (
     <group>
-      {trees.map((t, i) => <Tree key={i} x={t.x} z={t.z} scale={t.s} />)}
+      {TREE_SEED.map((t,i) => <Tree key={i} {...t} />)}
     </group>
   )
 }
 
-/* ── Grandstand ── */
+/* ─────────────────────────────────────────────
+   GRANDSTAND
+───────────────────────────────────────────── */
 function Grandstand() {
   return (
-    <group position={[0, 0, -9.5]}>
-      {[0, 1, 2, 3].map(i => (
-        <mesh key={i} position={[0, 0.3 + i * 0.38, -i * 0.35]} castShadow receiveShadow>
-          <boxGeometry args={[7, 0.22, 1.4 - i * 0.08]} />
-          <meshStandardMaterial color="#1e2e3c" roughness={0.9} />
+    <group position={[0, 0, -11]}>
+      {[0,1,2,3].map(i => (
+        <mesh key={i} position={[0, 0.28+i*0.36, -i*0.32]} castShadow receiveShadow>
+          <boxGeometry args={[8, 0.2, 1.3-i*0.07]} />
+          <meshStandardMaterial color="#1a2a38" roughness={0.9} />
         </mesh>
       ))}
-      <mesh position={[0, 1.9, -1.2]}>
-        <boxGeometry args={[7.4, 0.12, 0.6]} />
-        <meshStandardMaterial color="#a04020" roughness={0.5} />
+      <mesh position={[0, 1.82, -1.1]}>
+        <boxGeometry args={[8.4, 0.1, 0.55]} />
+        <meshStandardMaterial color="#902818" roughness={0.5} />
       </mesh>
-      {[-2.8, -1.4, 0, 1.4, 2.8].map(x => (
-        <mesh key={x} position={[x, 0.9, -1.0]} castShadow>
-          <boxGeometry args={[0.1, 1.8, 0.1]} />
-          <meshStandardMaterial color="#2a3a44" roughness={0.8} />
+      {[-3,-1.5,0,1.5,3].map(x => (
+        <mesh key={x} position={[x, 0.85, -0.95]} castShadow>
+          <boxGeometry args={[0.08, 1.7, 0.08]} />
+          <meshStandardMaterial color="#283848" roughness={0.8} />
         </mesh>
       ))}
-      {/* crowd dots */}
-      {Array.from({ length: 28 }, (_, i) => (
-        <mesh key={i} position={[-3 + (i % 14) * 0.46, 0.55 + Math.floor(i / 14) * 0.38, -0.3 - Math.floor(i / 14) * 0.35]}>
-          <sphereGeometry args={[0.09, 4, 3]} />
-          <meshStandardMaterial color={['#e05030', '#3070c0', '#e0c030', '#30a050'][i % 4]} />
+      {Array.from({length:32},(_,i) => (
+        <mesh key={i} position={[-3.5+(i%16)*0.48, 0.52+Math.floor(i/16)*0.36, -0.25-Math.floor(i/16)*0.32]}>
+          <sphereGeometry args={[0.08,4,3]} />
+          <meshStandardMaterial color={['#d04020','#2860b0','#d0b020','#28a040'][i%4]} />
         </mesh>
       ))}
     </group>
   )
 }
 
-/* ── Pit building ── */
+/* ─────────────────────────────────────────────
+   PIT BUILDING
+───────────────────────────────────────────── */
 function PitBuilding() {
   return (
-    <group position={[-1.5, 0, 8.5]}>
+    <group position={[-2, 0, 9.5]}>
       <mesh position={[0, 0.9, 0]} castShadow receiveShadow>
-        <boxGeometry args={[3.2, 1.8, 1.6]} />
-        <meshStandardMaterial color="#141e28" roughness={0.85} />
+        <boxGeometry args={[3.5, 1.8, 1.8]} />
+        <meshStandardMaterial color="#111c28" roughness={0.85} />
       </mesh>
-      <mesh position={[0, 1.88, 0]}>
-        <boxGeometry args={[3.4, 0.14, 1.8]} />
-        <meshStandardMaterial color="#a04020" roughness={0.6} />
+      <mesh position={[0, 1.92, 0]}>
+        <boxGeometry args={[3.7, 0.12, 2.0]} />
+        <meshStandardMaterial color="#902818" roughness={0.55} />
       </mesh>
-      {[-0.9, 0, 0.9].map(x => (
-        <mesh key={x} position={[x, 1.05, 0.82]}>
-          <boxGeometry args={[0.5, 0.4, 0.06]} />
-          <meshStandardMaterial color="#2a6878" roughness={0.1} metalness={0.7} emissive="#0a2830" emissiveIntensity={0.6} />
+      {[-1,0,1].map(x => (
+        <mesh key={x} position={[x, 1.05, 0.92]}>
+          <boxGeometry args={[0.55, 0.42, 0.06]} />
+          <meshStandardMaterial color="#1e5868" roughness={0.1} metalness={0.75} emissive="#082028" emissiveIntensity={0.5} />
         </mesh>
       ))}
-      <mesh position={[0, 1.55, 0.83]}>
-        <boxGeometry args={[1.2, 0.3, 0.06]} />
-        <meshStandardMaterial color="#040c10" emissive="#00d4c8" emissiveIntensity={0.3} roughness={0.9} />
+      <mesh position={[0, 1.58, 0.93]}>
+        <boxGeometry args={[1.3, 0.28, 0.06]} />
+        <meshStandardMaterial color="#030a0e" emissive="#00d4c8" emissiveIntensity={0.22} roughness={0.9} />
       </mesh>
     </group>
   )
 }
 
-/* ── Lamp posts ── */
+/* ─────────────────────────────────────────────
+   LAMP POSTS
+───────────────────────────────────────────── */
+const LAMP_POS: [number,number][] = [
+  [-10,-5],[-5,-7],[0,-7.8],[5,-7],[10,-5],
+  [10, 5],[5, 7],[0, 7.8],[-5, 7],[-10, 5],
+]
+
 function LampPosts() {
-  const positions: [number, number][] = [
-    [-9, -5.5], [-4.5, -6.5], [0, -7], [4.5, -6.5], [9, -5.5],
-    [9, 5.5], [4.5, 6.5], [0, 7], [-4.5, 6.5], [-9, 5.5],
-  ]
   return (
     <group>
-      {positions.map(([x, z], i) => (
-        <group key={i} position={[x, 0, z]}>
-          <mesh position={[0, 1.1, 0]} castShadow>
-            <cylinderGeometry args={[0.05, 0.08, 2.2, 6]} />
-            <meshStandardMaterial color="#2a3840" roughness={0.8} metalness={0.4} />
+      {LAMP_POS.map(([x,z],i) => (
+        <group key={i} position={[x,0,z]}>
+          <mesh position={[0,1.2,0]} castShadow>
+            <cylinderGeometry args={[0.045,0.075,2.4,6]} />
+            <meshStandardMaterial color="#243040" roughness={0.8} metalness={0.5} />
           </mesh>
-          <mesh position={[0.32, 2.3, 0]}>
-            <boxGeometry args={[0.6, 0.05, 0.05]} />
-            <meshStandardMaterial color="#2a3840" roughness={0.8} />
+          <mesh position={[0.3,2.5,0]}>
+            <boxGeometry args={[0.55,0.045,0.045]} />
+            <meshStandardMaterial color="#243040" roughness={0.8} />
           </mesh>
-          <mesh position={[0.62, 2.28, 0]}>
-            <boxGeometry args={[0.22, 0.1, 0.14]} />
-            <meshStandardMaterial color="#c8b870" roughness={0.4} emissive="#ffe080" emissiveIntensity={1.0} />
+          <mesh position={[0.58,2.48,0]}>
+            <boxGeometry args={[0.2,0.09,0.13]} />
+            <meshStandardMaterial color="#c8b060" roughness={0.35} emissive="#ffd870" emissiveIntensity={1.1} />
           </mesh>
-          <pointLight position={[0.62, 2.1, 0]} color="#ffe090" intensity={1.5} distance={8} />
+          <pointLight position={[0.58,2.3,0]} color="#ffe090" intensity={1.8} distance={9} decay={2} />
         </group>
       ))}
     </group>
   )
 }
 
-/* ── Checkpoint markers ── */
-const CP_COLORS = ['#78d5d0', '#f5a66d', '#c4e783', '#d8b5f2']
-const CP_LABELS = ['About Me', 'Projects', 'Skills', 'Contact']
+/* ─────────────────────────────────────────────
+   CHECKPOINT MARKERS
+───────────────────────────────────────────── */
+const CP_COLORS = ['#78d5d0','#f5a66d','#c4e783','#d8b5f2']
 
 function CheckpointMarkers({ nearestCp }: { nearestCp: number }) {
-  const ringsRef = useRef<(THREE.Mesh | null)[]>([])
-
-  const cpPositions = useMemo(() =>
-    CP_T.map(t => TRACK_CURVE.getPointAt(t)), [])
+  const ringsRef = useRef<(THREE.Mesh|null)[]>([])
+  const polesRef = useRef<(THREE.Mesh|null)[]>([])
+  const cpPos = useMemo(() => CP_T.map(t => TRACK_CURVE.getPointAt(t)), [])
 
   useFrame(({ clock }) => {
+    const t = clock.elapsedTime
     ringsRef.current.forEach((ring, i) => {
       if (!ring) return
+      const near = i === nearestCp
       const mat = ring.material as THREE.MeshStandardMaterial
-      const isNear = i === nearestCp
-      mat.emissiveIntensity = isNear
-        ? 1.2 + Math.sin(clock.elapsedTime * 4) * 0.6
-        : 0.3 + Math.sin(clock.elapsedTime * 1.5 + i) * 0.1
-      ring.rotation.y = clock.elapsedTime * (isNear ? 1.5 : 0.5)
+      mat.emissiveIntensity = near ? 1.0 + Math.sin(t*3.5)*0.5 : 0.25 + Math.sin(t*1.2+i)*0.08
+      ring.rotation.y = t * (near ? 1.2 : 0.4)
+      ring.scale.setScalar(near ? 1 + Math.sin(t*3)*0.04 : 1)
+    })
+    polesRef.current.forEach((pole, i) => {
+      if (!pole) return
+      const mat = pole.material as THREE.MeshStandardMaterial
+      mat.emissiveIntensity = i === nearestCp ? 0.7 : 0.2
     })
   })
 
   return (
     <group>
-      {cpPositions.map((p, i) => (
+      {cpPos.map((p, i) => (
         <group key={i} position={[p.x, 0, p.z]}>
-          <mesh position={[0, 0.7, 0]} castShadow>
-            <cylinderGeometry args={[0.07, 0.12, 1.4, 8]} />
-            <meshStandardMaterial color={CP_COLORS[i]} emissive={CP_COLORS[i]} emissiveIntensity={0.6} />
+          <mesh ref={el => { polesRef.current[i] = el }} position={[0, 0.65, 0]} castShadow>
+            <cylinderGeometry args={[0.055, 0.09, 1.3, 7]} />
+            <meshStandardMaterial color={CP_COLORS[i]} emissive={CP_COLORS[i]} emissiveIntensity={0.2} roughness={0.5} />
           </mesh>
-          <mesh ref={el => { ringsRef.current[i] = el }} position={[0, 1.6, 0]}>
-            <torusGeometry args={[0.4, 0.06, 8, 24]} />
-            <meshStandardMaterial color={CP_COLORS[i]} emissive={CP_COLORS[i]} emissiveIntensity={0.8} />
+          <mesh ref={el => { ringsRef.current[i] = el }} position={[0, 1.45, 0]}>
+            <torusGeometry args={[0.32, 0.045, 8, 22]} />
+            <meshStandardMaterial color={CP_COLORS[i]} emissive={CP_COLORS[i]} emissiveIntensity={0.25} roughness={0.4} />
           </mesh>
-          <pointLight position={[0, 1.8, 0]} color={CP_COLORS[i]} intensity={i === nearestCp ? 4 : 1.5} distance={6} />
+          <pointLight position={[0,1.6,0]} color={CP_COLORS[i]} intensity={i===nearestCp?3:1} distance={5} decay={2} />
         </group>
       ))}
     </group>
   )
 }
 
-/* ── Sports car ── */
-interface CarState {
-  t: number
-  speed: number
-  steer: number
-}
+/* ─────────────────────────────────────────────
+   SPORTS CAR
+───────────────────────────────────────────── */
+interface CarState { t: number; speed: number; steer: number }
+
+// Shared scratch objects — never recreated inside useFrame
+const _carPos   = new THREE.Vector3()
+const _carTan   = new THREE.Vector3()
+const _wScale   = new THREE.Vector3()
 
 function SportsCar({ carStateRef, brakingRef, onNearCp }: {
   carStateRef: React.MutableRefObject<CarState>
-  brakingRef: React.MutableRefObject<boolean>
-  onNearCp: (cp: number) => void
+  brakingRef:  React.MutableRefObject<boolean>
+  onNearCp:    (cp: number) => void
 }) {
-  const groupRef = useRef<THREE.Group>(null)
-  const wheelsRef = useRef<(THREE.Group | null)[]>([])
+  const groupRef   = useRef<THREE.Group>(null)
+  const wheelsRef  = useRef<(THREE.Group|null)[]>([])
+  const brakeMats  = useRef<(THREE.MeshBasicMaterial|null)[]>([])
   const smoothAngle = useRef(0)
-  const lastCp = useRef(-1)
-
-  const cpPositions = useMemo(() => CP_T.map(t => TRACK_CURVE.getPointAt(t)), [])
+  const lastCp      = useRef(-1)
+  const cpPos       = useMemo(() => CP_T.map(t => TRACK_CURVE.getPointAt(t)), [])
 
   useFrame((_, delta) => {
     if (!groupRef.current) return
-    const state = carStateRef.current
-    const pos = TRACK_CURVE.getPointAt(state.t)
-    const tan = TRACK_CURVE.getTangentAt(state.t)
-    const targetAngle = Math.atan2(tan.x, tan.z)
+    const s = carStateRef.current
 
-    groupRef.current.position.lerp(pos, Math.min(1, delta * 12))
+    TRACK_CURVE.getPointAt(s.t, _carPos)
+    TRACK_CURVE.getTangentAt(s.t, _carTan)
+    const targetAngle = Math.atan2(_carTan.x, _carTan.z)
 
+    // smooth position
+    groupRef.current.position.lerp(_carPos, Math.min(1, delta * 14))
+
+    // smooth angle
     let da = targetAngle - smoothAngle.current
-    if (da > Math.PI) da -= Math.PI * 2
-    if (da < -Math.PI) da += Math.PI * 2
-    smoothAngle.current += da * Math.min(1, delta * 8)
+    if (da >  Math.PI) da -= Math.PI*2
+    if (da < -Math.PI) da += Math.PI*2
+    smoothAngle.current += da * Math.min(1, delta * 9)
     groupRef.current.rotation.y = smoothAngle.current
 
-    const wheelSpeed = state.speed * 60
-    wheelsRef.current.forEach(w => { if (w) w.rotation.x += wheelSpeed * delta })
+    // body roll
+    groupRef.current.rotation.z = THREE.MathUtils.lerp(
+      groupRef.current.rotation.z, -s.steer * 0.055, delta * 8
+    )
 
-    // body tilt on steer
-    groupRef.current.rotation.z = -state.steer * 0.06
+    // wheel spin
+    const spin = s.speed * 55
+    wheelsRef.current.forEach(w => { if (w) w.rotation.x += spin * delta })
 
-    // check proximity to checkpoints
-    let nearest = -1
-    let nearestDist = 1.8
-    cpPositions.forEach((cp, i) => {
-      const d = pos.distanceTo(cp)
-      if (d < nearestDist) { nearestDist = d; nearest = i }
+    // brake lights
+    const braking = brakingRef.current
+    brakeMats.current.forEach(m => {
+      if (m) m.color.set(braking ? '#ff1800' : '#3a0000')
     })
-    if (nearest !== -1 && nearest !== lastCp.current) {
-      lastCp.current = nearest
-      onNearCp(nearest)
-    }
+
+    // checkpoint proximity
+    let nearest = -1, nearestD = 1.6
+    cpPos.forEach((cp, i) => {
+      const d = _carPos.distanceTo(cp)
+      if (d < nearestD) { nearestD = d; nearest = i }
+    })
+    if (nearest !== -1 && nearest !== lastCp.current) { lastCp.current = nearest; onNearCp(nearest) }
     if (nearest === -1) lastCp.current = -1
   })
 
-  const braking = brakingRef.current
-
   return (
     <group ref={groupRef}>
-      {/* body */}
-      <mesh position={[0, 0.26, 0]} castShadow>
-        <boxGeometry args={[1.6, 0.26, 0.72]} />
-        <meshStandardMaterial color="#d06030" roughness={0.2} metalness={0.4} />
+      {/* main body */}
+      <mesh position={[0, 0.25, 0]} castShadow>
+        <boxGeometry args={[1.55, 0.24, 0.7]} />
+        <meshStandardMaterial color="#c85820" roughness={0.18} metalness={0.45} />
       </mesh>
-      {/* nose */}
-      <mesh position={[0.85, 0.2, 0]} castShadow>
-        <boxGeometry args={[0.4, 0.16, 0.58]} />
-        <meshStandardMaterial color="#b84820" roughness={0.25} metalness={0.3} />
+      {/* nose taper */}
+      <mesh position={[0.82, 0.19, 0]} castShadow>
+        <boxGeometry args={[0.38, 0.15, 0.56]} />
+        <meshStandardMaterial color="#a84018" roughness={0.22} metalness={0.35} />
       </mesh>
       {/* cabin */}
-      <mesh position={[-0.08, 0.52, 0]} castShadow>
-        <boxGeometry args={[0.6, 0.22, 0.5]} />
-        <meshStandardMaterial color="#0e1820" roughness={0.1} metalness={0.7} />
+      <mesh position={[-0.06, 0.5, 0]} castShadow>
+        <boxGeometry args={[0.58, 0.21, 0.48]} />
+        <meshStandardMaterial color="#0c1620" roughness={0.08} metalness={0.75} />
       </mesh>
       {/* windshield */}
-      <mesh position={[0.12, 0.53, 0]}>
-        <boxGeometry args={[0.5, 0.18, 0.44]} />
-        <meshStandardMaterial color="#1a3040" roughness={0.05} metalness={0.8} transparent opacity={0.75} />
+      <mesh position={[0.14, 0.51, 0]}>
+        <boxGeometry args={[0.46, 0.17, 0.42]} />
+        <meshStandardMaterial color="#182e40" roughness={0.04} metalness={0.85} transparent opacity={0.72} />
       </mesh>
-      {/* rear wing */}
-      <mesh position={[-0.85, 0.54, 0]}>
-        <boxGeometry args={[0.18, 0.05, 0.82]} />
-        <meshStandardMaterial color="#902010" roughness={0.4} />
+      {/* rear wing blade */}
+      <mesh position={[-0.82, 0.52, 0]}>
+        <boxGeometry args={[0.15, 0.045, 0.78]} />
+        <meshStandardMaterial color="#801808" roughness={0.4} />
       </mesh>
-      {[-0.3, 0.3].map(z => (
-        <mesh key={z} position={[-0.85, 0.44, z]}>
-          <boxGeometry args={[0.05, 0.2, 0.05]} />
-          <meshStandardMaterial color="#902010" roughness={0.4} />
+      {[-0.28,0.28].map(z => (
+        <mesh key={z} position={[-0.82, 0.42, z]}>
+          <boxGeometry args={[0.045, 0.18, 0.045]} />
+          <meshStandardMaterial color="#801808" roughness={0.4} />
         </mesh>
       ))}
       {/* sidepods */}
-      {[-0.38, 0.38].map(z => (
-        <mesh key={z} position={[0.1, 0.2, z]} castShadow>
-          <boxGeometry args={[0.9, 0.14, 0.2]} />
-          <meshStandardMaterial color="#b84820" roughness={0.35} metalness={0.2} />
+      {[-0.36,0.36].map(z => (
+        <mesh key={z} position={[0.1, 0.19, z]} castShadow>
+          <boxGeometry args={[0.88, 0.13, 0.19]} />
+          <meshStandardMaterial color="#a84018" roughness={0.32} metalness={0.22} />
         </mesh>
       ))}
+      {/* floor diffuser */}
+      <mesh position={[-0.5, 0.07, 0]}>
+        <boxGeometry args={[0.6, 0.04, 0.62]} />
+        <meshStandardMaterial color="#080e14" roughness={0.9} />
+      </mesh>
       {/* wheels */}
-      {[[-0.5, -0.4], [-0.5, 0.4], [0.5, -0.4], [0.5, 0.4]].map(([xi, zi], i) => (
-        <group key={i} ref={el => { wheelsRef.current[i] = el }} position={[xi, 0.17, zi]} rotation={[0, 0, Math.PI / 2]}>
+      {[[-0.48,-0.38],[-0.48,0.38],[0.48,-0.38],[0.48,0.38]].map(([xi,zi],i) => (
+        <group key={i} ref={el=>{wheelsRef.current[i]=el}} position={[xi,0.16,zi]} rotation={[0,0,Math.PI/2]}>
           <mesh castShadow>
-            <cylinderGeometry args={[0.17, 0.17, 0.14, 14]} />
-            <meshStandardMaterial color="#080e14" roughness={0.9} />
+            <cylinderGeometry args={[0.16,0.16,0.13,14]} />
+            <meshStandardMaterial color="#070c12" roughness={0.92} />
           </mesh>
           <mesh>
-            <cylinderGeometry args={[0.09, 0.09, 0.16, 5]} />
-            <meshStandardMaterial color="#b0b0b0" roughness={0.25} metalness={0.9} />
+            <cylinderGeometry args={[0.085,0.085,0.15,5]} />
+            <meshStandardMaterial color="#a8a8a8" roughness={0.22} metalness={0.92} />
           </mesh>
         </group>
       ))}
       {/* headlights */}
-      {[-0.24, 0.24].map(z => (
-        <mesh key={z} position={[0.76, 0.26, z]}>
-          <boxGeometry args={[0.04, 0.07, 0.12]} />
-          <meshBasicMaterial color="#fffae8" />
+      {[-0.22,0.22].map(z => (
+        <mesh key={z} position={[0.74,0.25,z]}>
+          <boxGeometry args={[0.035,0.065,0.11]} />
+          <meshBasicMaterial color="#fff8e0" />
         </mesh>
       ))}
-      <pointLight position={[1.2, 0.3, 0]} color="#ffe8a0" intensity={2} distance={5} />
+      <pointLight position={[1.3,0.28,0]} color="#ffe090" intensity={2.2} distance={6} decay={2} />
       {/* brake lights */}
-      {[-0.22, 0.22].map(z => (
-        <mesh key={z} position={[-0.82, 0.26, z]}>
-          <boxGeometry args={[0.04, 0.07, 0.1]} />
-          <meshBasicMaterial color={braking ? '#ff2200' : '#440000'} />
+      {[-0.2,0.2].map((z,i) => (
+        <mesh key={z} position={[-0.8,0.25,z]}>
+          <boxGeometry args={[0.035,0.065,0.09]} />
+          <meshBasicMaterial ref={el=>{brakeMats.current[i]=el}} color="#3a0000" />
         </mesh>
       ))}
-      {braking && <pointLight position={[-1.0, 0.3, 0]} color="#ff2200" intensity={1.5} distance={3} />}
       {/* underglow */}
-      <pointLight position={[0, 0.08, 0]} color="#ff5010" intensity={0.5} distance={2.5} />
+      <pointLight position={[0,0.06,0]} color="#e04010" intensity={0.4} distance={2.2} decay={2} />
     </group>
   )
 }
 
-/* ── Cinematic follow camera ── */
+/* ─────────────────────────────────────────────
+   CINEMATIC FOLLOW CAMERA
+   — sits 6 units behind, 3 units above
+   — look-ahead 3 units in front of car
+   — speed-adaptive distance & height
+   — all lerp with separate rates so it feels
+     weighty but never laggy
+───────────────────────────────────────────── */
+const _desiredCam  = new THREE.Vector3()
+const _lookAhead   = new THREE.Vector3()
+const _camTan      = new THREE.Vector3()
+const _camCarPos   = new THREE.Vector3()
+
 function FollowCamera({ carStateRef }: { carStateRef: React.MutableRefObject<CarState> }) {
   const { camera } = useThree()
-  const camPos = useRef(new THREE.Vector3(0, 8, 14))
-  const camTarget = useRef(new THREE.Vector3(0, 0, 0))
+  const smoothPos    = useRef(new THREE.Vector3(0, 5, 12))
+  const smoothTarget = useRef(new THREE.Vector3(0, 0.5, 0))
+  const smoothAngle  = useRef(0)
 
   useFrame((_, delta) => {
-    const state = carStateRef.current
-    const carPos = TRACK_CURVE.getPointAt(state.t)
-    const tan = TRACK_CURVE.getTangentAt(state.t)
-    const angle = Math.atan2(tan.x, tan.z)
+    const s = carStateRef.current
+    TRACK_CURVE.getPointAt(s.t, _camCarPos)
+    TRACK_CURVE.getTangentAt(s.t, _camTan)
 
-    // behind and above the car
-    const dist = 4.5 + Math.abs(state.speed) * 2
-    const height = 2.8 + Math.abs(state.speed) * 0.5
-    const desired = new THREE.Vector3(
-      carPos.x - Math.sin(angle) * dist,
-      carPos.y + height,
-      carPos.z - Math.cos(angle) * dist
-    )
-    camPos.current.lerp(desired, delta * 3.5)
-    camera.position.copy(camPos.current)
+    const angle = Math.atan2(_camTan.x, _camTan.z)
 
-    const lookTarget = new THREE.Vector3(
-      carPos.x + Math.sin(angle) * 1.5,
-      carPos.y + 0.5,
-      carPos.z + Math.cos(angle) * 1.5
+    // smooth the angle used for camera offset so it doesn't snap on tight corners
+    let da = angle - smoothAngle.current
+    if (da >  Math.PI) da -= Math.PI*2
+    if (da < -Math.PI) da += Math.PI*2
+    smoothAngle.current += da * Math.min(1, delta * 4)
+    const sa = smoothAngle.current
+
+    // distance & height scale with speed
+    const spd = Math.abs(s.speed)
+    const dist   = 5.5 + spd * 180
+    const height = 2.8 + spd * 60
+
+    _desiredCam.set(
+      _camCarPos.x - Math.sin(sa) * dist,
+      _camCarPos.y + height,
+      _camCarPos.z - Math.cos(sa) * dist
     )
-    camTarget.current.lerp(lookTarget, delta * 5)
-    camera.lookAt(camTarget.current)
+
+    // look slightly ahead of the car
+    _lookAhead.set(
+      _camCarPos.x + Math.sin(sa) * 2.5,
+      _camCarPos.y + 0.45,
+      _camCarPos.z + Math.cos(sa) * 2.5
+    )
+
+    // position: slower lerp = more cinematic weight
+    smoothPos.current.lerp(_desiredCam, Math.min(1, delta * 3.2))
+    camera.position.copy(smoothPos.current)
+
+    // target: slightly faster so the car stays framed
+    smoothTarget.current.lerp(_lookAhead, Math.min(1, delta * 5.5))
+    camera.lookAt(smoothTarget.current)
   })
   return null
 }
 
-/* ── Driving controller ── */
+/* ─────────────────────────────────────────────
+   DRIVING CONTROLLER
+   — progressive accel / decel
+   — speed-dependent steering sensitivity
+   — steer auto-returns when key released
+───────────────────────────────────────────── */
 function DrivingController({ carStateRef, brakingRef, keysRef }: {
   carStateRef: React.MutableRefObject<CarState>
-  brakingRef: React.MutableRefObject<boolean>
-  keysRef: React.MutableRefObject<Set<string>>
+  brakingRef:  React.MutableRefObject<boolean>
+  keysRef:     React.MutableRefObject<Set<string>>
 }) {
   useFrame((_, delta) => {
-    const keys = keysRef.current
+    const keys  = keysRef.current
     const state = carStateRef.current
-    const fwd = keys.has('w') || keys.has('arrowup')
-    const bwd = keys.has('s') || keys.has('arrowdown')
-    const left = keys.has('a') || keys.has('arrowleft')
+    const dt    = Math.min(delta, 0.05) // cap delta so physics don't explode on tab-switch
+
+    const fwd   = keys.has('w') || keys.has('arrowup')
+    const bwd   = keys.has('s') || keys.has('arrowdown')
+    const left  = keys.has('a') || keys.has('arrowleft')
     const right = keys.has('d') || keys.has('arrowright')
     const brake = keys.has(' ')
     brakingRef.current = brake
 
-    const accel = 0.28
-    const decel = 0.18
-    const maxSpeed = 0.006
-    const steerSpeed = 2.5
+    const MAX   = 0.0055
+    const ACCEL = 0.22
+    const FRIC  = 0.14
+    const BFRIC = 0.55
 
-    if (fwd) state.speed = Math.min(state.speed + accel * delta, maxSpeed)
-    else if (bwd) state.speed = Math.max(state.speed - accel * delta, -maxSpeed * 0.5)
-    else if (brake) state.speed *= (1 - decel * delta * 8)
-    else state.speed *= (1 - decel * delta * 3)
+    if (fwd)        state.speed = Math.min(state.speed + ACCEL * dt, MAX)
+    else if (bwd)   state.speed = Math.max(state.speed - ACCEL * dt, -MAX * 0.45)
+    else if (brake) state.speed *= Math.max(0, 1 - BFRIC * dt * 10)
+    else            state.speed *= Math.max(0, 1 - FRIC  * dt * 6)
 
-    if (Math.abs(state.speed) > 0.0001) {
-      const steerAmt = steerSpeed * delta * (state.speed > 0 ? 1 : -1)
-      if (left) state.steer = Math.min(state.steer + steerAmt, 1)
-      else if (right) state.steer = Math.max(state.steer - steerAmt, -1)
-      else state.steer *= (1 - delta * 6)
-      state.t = ((state.t + state.speed + state.steer * 0.0008) % 1 + 1) % 1
+    // speed-dependent steer sensitivity: slower = more responsive
+    const steerRate = 2.2 * (1 - Math.abs(state.speed) / MAX * 0.4)
+    if (Math.abs(state.speed) > 0.0002) {
+      const dir = state.speed > 0 ? 1 : -1
+      if (left)       state.steer = Math.min(state.steer + steerRate * dt * dir, 1)
+      else if (right) state.steer = Math.max(state.steer - steerRate * dt * dir, -1)
+      else            state.steer *= Math.max(0, 1 - dt * 7)
+      state.t = ((state.t + state.speed + state.steer * 0.00065) % 1 + 1) % 1
     } else {
-      state.steer *= (1 - delta * 8)
+      state.steer *= Math.max(0, 1 - dt * 10)
     }
   })
   return null
 }
 
-/* ── Atmosphere ── */
+/* ─────────────────────────────────────────────
+   ATMOSPHERE & LIGHTING
+───────────────────────────────────────────── */
 function Atmosphere() {
   return (
     <>
-      <color attach="background" args={['#050a10']} />
-      <fog attach="fog" args={['#050a10', 28, 80]} />
-      <hemisphereLight args={['#7090b0', '#0a1810', 1.2]} />
+      <color attach="background" args={['#060c14']} />
+      <fog attach="fog" args={['#060c14', 32, 90]} />
+      {/* sky dome light — warm top, cool ground */}
+      <hemisphereLight args={['#6080a8', '#0c1a10', 1.0]} />
+      {/* key light — warm golden hour */}
       <directionalLight
-        position={[-10, 16, 8]}
-        intensity={2.5}
-        color="#ffd080"
+        position={[-12, 18, 6]}
+        intensity={2.2}
+        color="#ffc870"
         castShadow
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
-        shadow-bias={-0.002}
+        shadow-camera-left={-24}
+        shadow-camera-right={24}
+        shadow-camera-top={24}
+        shadow-camera-bottom={-24}
+        shadow-bias={-0.0015}
+        shadow-normalBias={0.02}
       />
-      <directionalLight position={[12, 6, -10]} intensity={0.5} color="#3060a0" />
-      <ambientLight intensity={0.3} color="#182030" />
-      <pointLight position={[0, 4, 0]} color="#00d4c8" intensity={0.35} distance={22} />
+      {/* fill light — cool blue opposite side */}
+      <directionalLight position={[14, 5, -12]} intensity={0.45} color="#2858a0" />
+      {/* soft ambient */}
+      <ambientLight intensity={0.28} color="#14202e" />
+      {/* subtle cyan centre accent — very low so it doesn't over-glow */}
+      <pointLight position={[0, 3, 0]} color="#00c8c0" intensity={0.25} distance={28} decay={2} />
     </>
   )
 }
 
-/* ── Main export ── */
+/* ─────────────────────────────────────────────
+   CANVAS EXPORT
+───────────────────────────────────────────── */
 export interface SceneProps {
   carStateRef: React.MutableRefObject<CarState>
-  brakingRef: React.MutableRefObject<boolean>
-  keysRef: React.MutableRefObject<Set<string>>
-  nearestCp: number
-  onNearCp: (cp: number) => void
+  brakingRef:  React.MutableRefObject<boolean>
+  keysRef:     React.MutableRefObject<Set<string>>
+  nearestCp:   number
+  onNearCp:    (cp: number) => void
 }
 
 export default function ExperienceScene({ carStateRef, brakingRef, keysRef, nearestCp, onNearCp }: SceneProps) {
@@ -552,14 +625,14 @@ export default function ExperienceScene({ carStateRef, brakingRef, keysRef, near
         powerPreference: 'high-performance',
         outputColorSpace: THREE.SRGBColorSpace,
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.15,
+        toneMappingExposure: 1.1,
       }}
       style={{ position: 'absolute', inset: 0 }}
+      camera={{ fov: 50, near: 0.1, far: 130 }}
     >
-      <PerspectiveCamera makeDefault fov={52} near={0.1} far={120} />
+      <PerspectiveCamera makeDefault fov={50} near={0.1} far={130} />
       <Atmosphere />
       <Ground />
-      <Infield />
       <Track />
       <Barriers />
       <Trees />
@@ -570,7 +643,15 @@ export default function ExperienceScene({ carStateRef, brakingRef, keysRef, near
       <SportsCar carStateRef={carStateRef} brakingRef={brakingRef} onNearCp={onNearCp} />
       <FollowCamera carStateRef={carStateRef} />
       <DrivingController carStateRef={carStateRef} brakingRef={brakingRef} keysRef={keysRef} />
-      <Sparkles count={60} scale={[40, 8, 30]} size={1.2} speed={0.2} opacity={0.3} color="#00d4c8" position={[0, 4, 0]} />
+      <Sparkles
+        count={45}
+        scale={[38, 7, 28]}
+        size={0.9}
+        speed={0.18}
+        opacity={0.22}
+        color="#00c8c0"
+        position={[0, 3.5, 0]}
+      />
     </Canvas>
   )
 }
