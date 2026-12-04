@@ -411,6 +411,7 @@
     letter-spacing: .1em;
     border-color: #00d4c8;
   }
+  .mobile-drive .mobile-brake { color: #ff6a50 }
   .mobile-drive .mobile-menu-fab {
     background: rgba(6,12,20,.88);
     color: #4a6878;

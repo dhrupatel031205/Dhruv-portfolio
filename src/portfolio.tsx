@@ -363,6 +363,7 @@ export default function App() {
           <button onPointerDown={() => keysRef.current.add('w')} onPointerUp={() => keysRef.current.delete('w')} onPointerLeave={() => keysRef.current.delete('w')} aria-label="Forward">▲</button>
           <button onPointerDown={() => keysRef.current.add('s')} onPointerUp={() => keysRef.current.delete('s')} onPointerLeave={() => keysRef.current.delete('s')} aria-label="Back">▼</button>
           <button onPointerDown={() => keysRef.current.add('d')} onPointerUp={() => keysRef.current.delete('d')} onPointerLeave={() => keysRef.current.delete('d')} aria-label="Right">→</button>
+          <button className="mobile-brake" onPointerDown={() => keysRef.current.add(' ')} onPointerUp={() => keysRef.current.delete(' ')} onPointerLeave={() => keysRef.current.delete(' ')} onPointerCancel={() => keysRef.current.delete(' ')} aria-label="Brake">BRK</button>
           {nearestCp !== -1 && (
             <button className="mobile-enter" onClick={() => openPanel(destinations[nearestCp].id)}>ENTER</button>
           )}
