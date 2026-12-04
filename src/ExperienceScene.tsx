@@ -86,6 +86,21 @@ function Track() {
 
 /* ── ground ── */
 function Ground() {
+  const infieldShape = useMemo(() => {
+    const s = new THREE.Shape()
+    const W = 10, H = 5.5, R = 2
+    s.moveTo(-W / 2 + R, -H / 2)
+    s.lineTo(W / 2 - R, -H / 2)
+    s.quadraticCurveTo(W / 2, -H / 2, W / 2, -H / 2 + R)
+    s.lineTo(W / 2, H / 2 - R)
+    s.quadraticCurveTo(W / 2, H / 2, W / 2 - R, H / 2)
+    s.lineTo(-W / 2 + R, H / 2)
+    s.quadraticCurveTo(-W / 2, H / 2, -W / 2, H / 2 - R)
+    s.lineTo(-W / 2, -H / 2 + R)
+    s.quadraticCurveTo(-W / 2, -H / 2, -W / 2 + R, -H / 2)
+    return s
+  }, [])
+
   return (
     <>
       {/* outer ground */}
@@ -93,9 +108,9 @@ function Ground() {
         <planeGeometry args={[100, 70]} />
         <meshStandardMaterial color="#0e1a14" roughness={1} />
       </mesh>
-      {/* infield */}
+      {/* infield grass */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]} receiveShadow>
-        <ellipseGeometry args={[9.5, 5.5, 48]} />
+        <shapeGeometry args={[infieldShape]} />
         <meshStandardMaterial color="#162018" roughness={1} />
       </mesh>
     </>
