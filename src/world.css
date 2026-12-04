@@ -64,7 +64,8 @@
   position: absolute;
   z-index: 3;
   top: 18%;
-  left: max(7vw, calc((100vw - 1240px) / 2));
+  left: max(5vw, calc((100vw - 1240px) / 2));
+  max-width: 420px;
   pointer-events: none;
 }
 .world-eyebrow {
@@ -107,9 +108,8 @@
 /* 3D stage */
 .circuit-stage {
   position: absolute;
-  inset: 8% 2% 12%;
+  inset: 0;
   overflow: hidden;
-  perspective: 900px;
 }
 
 /* CSS fallback layers */
@@ -218,10 +218,10 @@
 .checkpoint-label b { font: 500 11px var(--display) }
 .checkpoint-label small { font: 8px var(--mono); color: #4a7080 }
 
-.checkpoint-0 { left: 17%; top: 46% }
-.checkpoint-1 { right: 18%; top: 27% }
-.checkpoint-2 { right: 14%; top: 64% }
-.checkpoint-3 { left: 23%; top: 72% }
+.checkpoint-0 { left: 38%; top: 52% }
+.checkpoint-1 { right: 10%; top: 28% }
+.checkpoint-2 { right: 8%; top: 62% }
+.checkpoint-3 { left: 42%; top: 72% }
 
 /* CSS car fallback */
 .world-car {
@@ -370,16 +370,16 @@
   pointer-events: none;
 }
 
-/* hide CSS fallback when WebGL/R3F canvas is active */
-.circuit-stage:has(canvas) .world-horizon,
-.circuit-stage:has(canvas) .world-sun,
-.circuit-stage:has(canvas) .world-mountain,
-.circuit-stage:has(canvas) .circuit-shadow,
-.circuit-stage:has(canvas) .circuit-track,
-.circuit-stage:has(canvas) .world-trees,
-.circuit-stage:has(canvas) .world-tower,
-.circuit-stage:has(canvas) .world-car { display: none }
-.circuit-stage:has(canvas) .checkpoint { z-index: 3 }
+/* always hide CSS fallback — R3F canvas handles the scene */
+.world-horizon,
+.world-sun,
+.world-mountain,
+.circuit-shadow,
+.circuit-track,
+.world-trees,
+.world-tower,
+.world-car { display: none !important }
+.checkpoint { z-index: 3 }
 
 /* animations */
 @keyframes track-drift { to { background-position: 0 150px } }
@@ -392,10 +392,10 @@
   .world-copy p { max-width: 260px }
   .circuit-stage { inset: 25% -22% 14%; transform: scale(.94) }
   .circuit-track, .circuit-shadow { width: 95vw; height: 66vw }
-  .checkpoint-0 { left: 16%; top: 34% }
-  .checkpoint-1 { right: 20%; top: 25% }
-  .checkpoint-2 { right: 16%; top: 68% }
-  .checkpoint-3 { left: 17%; top: 72% }
+  .checkpoint-0 { left: 30%; top: 40% }
+  .checkpoint-1 { right: 12%; top: 26% }
+  .checkpoint-2 { right: 10%; top: 66% }
+  .checkpoint-3 { left: 32%; top: 72% }
   .world-footer { align-items: flex-start; gap: 16px; flex-direction: column }
   .world-shortcuts { left: 24px; bottom: 107px; max-width: calc(100% - 48px); flex-wrap: wrap; gap: 10px }
   .world-live b { display: none }
@@ -415,10 +415,10 @@
   .checkpoint-label b { font-size: 9px }
   .checkpoint-label small { display: none }
   .checkpoint-ring { width: 34px; height: 34px; font-size: 9px }
-  .checkpoint-0 { left: 13%; top: 37% }
-  .checkpoint-1 { right: 29%; top: 24% }
-  .checkpoint-2 { right: 26%; top: 67% }
-  .checkpoint-3 { left: 13%; top: 70% }
+  .checkpoint-0 { left: 28%; top: 42% }
+  .checkpoint-1 { right: 8%; top: 26% }
+  .checkpoint-2 { right: 6%; top: 65% }
+  .checkpoint-3 { left: 28%; top: 72% }
   .world-shortcuts { bottom: 115px; left: 20px; gap: 9px 12px; font-size: 7px }
   .world-shortcuts button { font-size: 7px }
   .world-footer { gap: 14px }
